@@ -113,7 +113,7 @@
           <tr>
             <th>Entry Date</th><th>Exit Date</th>
             <th>Entry ₹</th><th>Exit ₹</th>
-            <th>Return %</th><th>Days</th>
+            <th>Return %</th><th>MAE / MFE</th><th>Exit</th><th>Days</th>
           </tr>
         </thead>
         <tbody>
@@ -126,6 +126,8 @@
             <td class="{% if t.return_pct > 0 %}text-success{% else %}text-danger{% endif %} fw-bold">
               {{ "%+.2f"|format(t.return_pct) }}%
             </td>
+            <td>{{ t.mae_pct }}% / {{ t.mfe_pct }}%</td>
+            <td>{{ t.exit_reason|replace('_',' ')|title }}</td>
             <td>{{ t.days_held }}</td>
           </tr>
           {% endfor %}

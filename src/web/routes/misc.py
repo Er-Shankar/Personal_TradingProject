@@ -22,3 +22,9 @@ def journal():
 def data_health():
     data = market.get_data_health()
     return render_template("data_health.html", **data)
+
+
+@bp.route("/alerts")
+def alerts_page():
+    from ..services.alerts import list_alerts
+    return render_template("alerts.html", alerts=list_alerts())

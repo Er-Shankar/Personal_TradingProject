@@ -1,0 +1,256 @@
+{% if meta.get('error') %}
+<div class="alert alert-danger">
+  <i class="ti ti-alert-circle me-1"></i>
+  Analysis failed: {{ meta.error }}
+</div>
+{% else %}
+
+<!-- ── Summary row ───────────────────────────────────────────────────────────── -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:#1DB954">
+      <div class="kpi-label">Stocks Scanned</div>
+      <div class="kpi-value">{{ meta.total_universe }}</div>
+      <div class="kpi-sub">{{ meta.universe | upper }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:#4FC3F7">
+      <div class="kpi-label">Strategies</div>
+      <div class="kpi-value">{{ meta.strategies | length }}</div>
+      <div class="kpi-sub">applied per stock</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:#FFA500">
+      <div class="kpi-label">Showing</div>
+      <div class="kpi-value">{{ results | length }}</div>
+      <div class="kpi-sub">top picks</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:#CE93D8">
+      <div class="kpi-label">Period</div>
+      <div class="kpi-value" style="font-size:1rem">{{ meta.start_date }}</div>
+      <div class="kpi-sub">to present</div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-3"><div class="card-body py-2">
+  <div class="text-muted small mb-1">Opportunity funnel</div>
+  <div class="d-flex justify-content-around text-center flex-wrap gap-3">
+    <div><strong>{{ meta.funnel.data_valid }}</strong><div class="text-muted small">Data valid</div></div>
+    <div>→</div><div><strong>{{ meta.funnel.strategy_eligible }}</strong><div class="text-muted small">Evidence eligible</div></div>
+    <div>→</div><div><strong>{{ meta.funnel.current_setup }}</strong><div class="text-muted small">Current setup</div></div>
+    <div>→</div><div class="text-success"><strong>{{ meta.funnel.actionable }}</strong><div class="small">Actionable</div></div>
+  </div>
+</div>
+
+<!-- ── Main table + side charts ─────────────────────────────────────────────── -->
+<div class="row g-3">
+
+  <!-- Results table -->
+  <div class="col-lg-8">
+
+    <!-- Strategy filter tabs -->
+    <div class="mb-2 d-flex flex-wrap gap-1 align-items-center">
+      <span class="text-muted small me-1">Filter:</span>
+      <button class="btn btn-sm strat-filter-btn active" data-strat="ALL"
+              onclick="filterByStrategy('ALL',this)">All</button>
+      {% for strat in meta.strategies %}
+      <button class="btn btn-sm strat-filter-btn" data-strat="{{ strat }}"
+              onclick="filterByStrategy('{{ strat }}',this)">{{ strat }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-sm mb-0" id="reco-table">
+            <thead style="position:sticky;top:0;background:var(--bg-card)">
+              <tr>
+                <th class="text-muted">#</th>
+                <th>Stock</th>
+                <th>Best Strategy</th>
+                <th class="text-end">CAGR</th>
+                <th class="text-end">Sharpe</th>
+                <th class="text-end">Alpha</th>
+                <th>Signal</th>
+                <th>Setup</th>
+                <th>Score</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="reco-tbody">
+              {% for r in results %}
+              <tr class="reco-row" data-strat="{{ r.best_strategy }}">
+
+                <!-- Rank -->
+                <td class="text-muted small">{{ loop.index }}</td>
+
+                <!-- Stock -->
+                <td>
+                  <div class="fw-semibold small">{{ r.symbol }}</div>
+                  <div class="text-muted" style="font-size:.7rem">{{ r.company[:22] }}</div>
+                  <div class="text-muted" style="font-size:.65rem;opacity:.6">{{ r.sector[:18] }}</div>
+                </td>
+
+                <!-- Best strategy -->
+                <td>
+                  <span class="badge" style="
+                    background:{{ {
+                      'EMA Cross':'#1DB954',
+                      'ADX EMA Cross':'#26C6DA',
+                      'SuperTrend':'#FF9800',
+                      'Mean Reversion':'#4FC3F7',
+                      'Z-Score Reversion':'#BA68C8',
+                      'Breakout':'#FFA726',
+                      'Donchian':'#EF5350',
+                      '52W Momentum':'#66BB6A',
+                    }.get(r.best_strategy, '#888') }};
+                    color:#000;font-size:.65rem">
+                    {{ r.best_strategy }}
+                  </span>
+                  <div class="text-muted" style="font-size:.65rem;margin-top:2px">
+                    {{ r.trades }} trades · {{ r.win_rate | round(0) | int }}% win
+                  </div>
+                </td>
+
+                <!-- CAGR -->
+                <td class="text-end">
+                  <span class="{{ 'text-success' if r.best_cagr > 0 else 'text-danger' }} fw-semibold small">
+                    {{ "%+.1f"|format(r.best_cagr) }}%
+                  </span>
+                  <div class="text-muted" style="font-size:.65rem">
+                    B&H: {{ "%+.1f"|format(r.bh_cagr) }}%
+                  </div>
+                </td>
+
+                <!-- Sharpe -->
+                <td class="text-end small {{ 'text-success' if r.best_sharpe > 0.5 else 'text-muted' }}">
+                  {{ "%.2f"|format(r.best_sharpe) }}
+                </td>
+
+                <!-- Alpha -->
+                <td class="text-end small {{ 'text-success' if r.alpha > 0 else 'text-danger' }}">
+                  {{ "%+.1f"|format(r.alpha) }}pp
+                </td>
+
+                <!-- Signal -->
+                <td>
+                  <span class="sig-badge sig-{{ r.signal | lower }}">{{ r.signal }}</span>
+                  <div class="text-muted" style="font-size:.65rem;margin-top:2px">
+                    {{ r.confidence | round(0) | int }}% conf
+                  </div>
+                </td>
+
+                <td>
+                  <span class="sig-badge {{ 'sig-buy' if r.setup_state in ['READY','ACTIVE'] and r.actionable else 'sig-hold' }}">{{ r.setup_state }}</span>
+                  <div class="text-muted" style="font-size:.65rem">{{ 'Eligible' if r.eligible else 'Research only' }}</div>
+                </td>
+
+                <!-- Composite score bar -->
+                <td style="min-width:90px">
+                  <div class="d-flex align-items-center gap-1">
+                    <div class="conf-bar" style="flex:1">
+                      <div class="conf-fill" style="width:{{ r.composite }}%;background:
+                        {{ '#1DB954' if r.composite >= 60 else ('#FFA500' if r.composite >= 40 else '#FF4B4B') }}">
+                      </div>
+                    </div>
+                    <span class="small fw-semibold">{{ r.composite | round(0) | int }}</span>
+                  </div>
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="d-flex gap-1">
+                    <a href="/stocks?sym={{ r.yf_symbol }}"
+                       class="btn btn-sm btn-ghost-secondary" title="View chart"
+                       style="padding:2px 6px;font-size:.7rem">
+                      <i class="ti ti-chart-candle"></i>
+                    </a>
+                    <a href="/strategy-lab?sym={{ r.yf_symbol }}&strategy={{ r.strategy_key }}"
+                       class="btn btn-sm btn-ghost-secondary" title="Open in Strategy Lab"
+                       style="padding:2px 6px;font-size:.7rem">
+                      <i class="ti ti-test-pipe"></i>
+                    </a>
+                    <a href="/decision/{{ r.yf_symbol }}/{{ r.strategy_key }}" class="btn btn-sm btn-brand" title="Decision dossier" style="padding:2px 6px;font-size:.7rem"><i class="ti ti-list-details"></i></a>
+                  </div>
+                </td>
+
+              </tr>
+              {% endfor %}
+
+              {% if not results %}
+              <tr>
+                <td colspan="10" class="text-center text-muted py-4">
+                  No stocks matched the filters. Try expanding the universe or relaxing the signal filter.
+                </td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-muted small mt-2">
+      <i class="ti ti-alert-circle me-1"></i>
+      Backtested on current Nifty constituents (survivorship bias applies).
+      Results are not financial advice.
+    </div>
+  </div>
+
+  <!-- Side charts -->
+  <div class="col-lg-4">
+
+    <!-- Strategy wins -->
+    <div class="card mb-3">
+      <div class="card-body p-2">
+        <div id="strategy-wins-chart"></div>
+      </div>
+    </div>
+
+    <!-- Sector distribution -->
+    <div class="card">
+      <div class="card-body p-2">
+        <div id="sector-dist-chart"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Embedded chart data -->
+<script type="application/json" id="wins-chart-json">{{ wins_chart | safe }}</script>
+<script type="application/json" id="sector-chart-json">{{ sector_chart | safe }}</script>
+
+<script>
+(function() {
+  var winsEl   = document.getElementById('wins-chart-json');
+  var sectorEl = document.getElementById('sector-chart-json');
+  if (winsEl && winsEl.textContent.trim() !== '{}') {
+    var wData = JSON.parse(winsEl.textContent);
+    Plotly.react('strategy-wins-chart', wData.data, wData.layout, {responsive:true,displayModeBar:false});
+  }
+  if (sectorEl && sectorEl.textContent.trim() !== '{}') {
+    var sData = JSON.parse(sectorEl.textContent);
+    Plotly.react('sector-dist-chart', sData.data, sData.layout, {responsive:true,displayModeBar:false});
+  }
+})();
+
+function filterByStrategy(strat, btn) {
+  document.querySelectorAll('.strat-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.reco-row').forEach(function(row) {
+    if (strat === 'ALL' || row.dataset.strat === strat) {
+      row.style.display = '';
+    } else {
+      row.style.display = 'none';
+    }
+  });
+}
+</script>
+
+{% endif %}

@@ -1,5 +1,7 @@
 # Indian Stock Trading System
 
+See [CHANGELOG.md](CHANGELOG.md) for the tracked implementation history, verification results and known limitations.
+
 A personal end-to-end trading research platform for Indian equities (NSE). Covers data ingestion, technical analysis, backtesting, signal generation, and a live dashboard — all open source and free-tier only.
 
 ---
@@ -198,6 +200,27 @@ No server needed — it runs free on GitHub's infrastructure.
 
 ## Dashboard
 
+The primary interface is now the Flask research terminal:
+
+```bash
+python run_web.py
+# http://localhost:5001
+```
+
+Recommendations are evidence-gated rather than simple BUY scores. Open a result's
+**Decision Dossier** to trace market regime → stock evidence → walk-forward validation
+→ current strategy state → entry/SL/exit → 0.5% risk position size. The generic
+technical score is shown only as market context and never substituted for a strategy signal.
+
+Post-market research and optional Slack alerts:
+
+```bash
+export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/..."  # optional
+python scripts/daily_research.py nifty50
+```
+
+The Streamlit app remains available as a legacy interface:
+
 ```bash
 streamlit run src/dashboard/app.py
 # Opens at http://localhost:8501
@@ -264,6 +287,12 @@ Validated backtest results (2008–2026, ₹1L initial capital):
 - [x] Backtesting engine — EMA cross, mean reversion, breakout, momentum (portfolio)
 - [x] Signal generator — daily BUY/SELL/HOLD with entry, stop-loss, target, confidence score
 - [x] Streamlit dashboard — market overview, charts, screener, signals, backtest results
+- [x] Flask trading terminal with Stock Explorer, Strategy Lab and recommendations
+- [x] Reconciled next-open ledger with costs, stops, trailing stops and MAE/MFE
+- [x] Rolling walk-forward eligibility gate and strategy-specific setup states
+- [x] Decision Dossier, position sizing, exports, audit schema and Slack alerts
+- [ ] Point-in-time index constituents to remove survivorship bias
+- [ ] Full portfolio lifecycle UI and optional contextual fundamentals
 
 ---
 

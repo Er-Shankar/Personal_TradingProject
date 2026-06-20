@@ -12,7 +12,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repo
@@ -25,7 +25,7 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install yfinance pandas pyarrow requests tqdm numpy
+        run: pip install -r requirements.txt
 
       - name: Refresh market data
         run: python scripts/daily_refresh.py
@@ -33,10 +33,16 @@ jobs:
       - name: Generate today's signals
         run: python scripts/generate_signals.py
 
+      - name: Generate validated research and Slack alerts
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          FLASK_SECRET_KEY: ${{ secrets.FLASK_SECRET_KEY }}
+        run: python scripts/daily_research.py nifty50
+
       - name: Commit updated data and signals
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/raw/*.parquet data/universe/*.csv data/signals/
+          git add data/raw/*.parquet data/universe/*.csv data/signals/ data/processed/recommendations/
           git diff --cached --quiet || git commit -m "chore: daily refresh + signals $(date +'%Y-%m-%d')"
           git push

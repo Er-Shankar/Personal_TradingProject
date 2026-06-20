@@ -16,14 +16,22 @@ from src.data.downloader import load_symbol
 from src.data.universe import load_universe
 from src.analysis.indicators import add_all_indicators
 from src.backtest.engine import run_backtest, compare_to_buyhold
-from src.backtest.strategies import ema_cross, mean_reversion, breakout
+from src.backtest.strategies import (
+    ema_cross, mean_reversion, breakout,
+    supertrend, donchian, adx_ema_cross, zscore_reversion, momentum_52w,
+)
 
 log = logging.getLogger(__name__)
 
 SINGLE_STOCK_STRATEGIES = {
-    "EMA Cross":       ema_cross.generate_signals,
-    "Mean Reversion":  mean_reversion.generate_signals,
-    "Breakout":        breakout.generate_signals,
+    "EMA Cross":         ema_cross.generate_signals,
+    "ADX EMA Cross":     adx_ema_cross.generate_signals,
+    "SuperTrend":        supertrend.generate_signals,
+    "Mean Reversion":    mean_reversion.generate_signals,
+    "Z-Score Reversion": zscore_reversion.generate_signals,
+    "Breakout":          breakout.generate_signals,
+    "Donchian":          donchian.generate_signals,
+    "52W Momentum":      momentum_52w.generate_signals,
 }
 
 

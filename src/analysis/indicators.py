@@ -112,6 +112,112 @@ def add_52w_stats(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+# ── SuperTrend ─────────────────────────────────────────────────────────────────
+
+def add_supertrend(df: pd.DataFrame, period: int = 7, multiplier: float = 3.0) -> pd.DataFrame:
+    """SuperTrend(7, 3) — ATR-based trailing stop, most popular NSE swing indicator."""
+    df = df.copy()
+    n = len(df)
+
+    high, low, close = df["high"].values, df["low"].values, df["close"].values
+    # prev_close[0] = close[0] so first TR = high-low (no prior close)
+    prev_close = np.concatenate([[close[0]], close[:-1]])
+
+    tr = np.maximum.reduce([
+        high - low,
+        np.abs(high - prev_close),
+        np.abs(low  - prev_close),
+    ])
+    atr = pd.Series(tr).ewm(com=period - 1, adjust=False).mean().values
+
+    hl2 = (high + low) / 2
+    basic_upper = hl2 + multiplier * atr
+    basic_lower = hl2 - multiplier * atr
+
+    final_upper = basic_upper.copy()
+    final_lower = basic_lower.copy()
+    supertrend  = np.full(n, np.nan)
+    direction   = np.ones(n, dtype=int)  # 1=uptrend, -1=downtrend
+
+    for i in range(1, n):
+        fu_prev = final_upper[i - 1]
+        fl_prev = final_lower[i - 1]
+        cl_prev = close[i - 1]
+
+        final_upper[i] = basic_upper[i] if (basic_upper[i] < fu_prev or cl_prev > fu_prev) else fu_prev
+        final_lower[i] = basic_lower[i] if (basic_lower[i] > fl_prev or cl_prev < fl_prev) else fl_prev
+
+        if direction[i - 1] == 1:
+            direction[i] = -1 if close[i] < final_lower[i] else 1
+        else:
+            direction[i] = 1 if close[i] > final_upper[i] else -1
+
+        supertrend[i] = final_lower[i] if direction[i] == 1 else final_upper[i]
+
+    df["supertrend"]     = supertrend
+    df["supertrend_dir"] = direction
+    return df
+
+
+# ── ADX ────────────────────────────────────────────────────────────────────────
+
+def add_adx(df: pd.DataFrame, period: int = 14) -> pd.DataFrame:
+    """Average Directional Index — measures trend strength (>25 = trending)."""
+    df = df.copy()
+    high, low, close = df["high"].values, df["low"].values, df["close"].values
+    prev_close = np.concatenate([[close[0]], close[:-1]])
+
+    tr = np.maximum.reduce([
+        high - low,
+        np.abs(high - prev_close),
+        np.abs(low  - prev_close),
+    ])
+
+    up_move   = np.diff(high, prepend=high[0])
+    down_move = -np.diff(low,  prepend=low[0])
+
+    plus_dm  = np.where((up_move > down_move)   & (up_move > 0),   up_move,   0.0)
+    minus_dm = np.where((down_move > up_move)    & (down_move > 0), down_move, 0.0)
+
+    tr_s      = pd.Series(tr)
+    plus_dm_s = pd.Series(plus_dm)
+    minus_dm_s= pd.Series(minus_dm)
+
+    atr_s     = tr_s.ewm(com=period - 1, adjust=False).mean()
+    plus_di   = 100 * plus_dm_s.ewm(com=period - 1, adjust=False).mean() / atr_s
+    minus_di  = 100 * minus_dm_s.ewm(com=period - 1, adjust=False).mean() / atr_s
+
+    dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
+    adx = dx.ewm(com=period - 1, adjust=False).mean()
+
+    df[f"adx_{period}"] = adx.values
+    df["di_plus"]        = plus_di.values
+    df["di_minus"]       = minus_di.values
+    return df
+
+
+# ── Donchian Channel ───────────────────────────────────────────────────────────
+
+def add_donchian(df: pd.DataFrame, period: int = 20) -> pd.DataFrame:
+    """Donchian Channel — N-period high/low range used by Turtle Trading system."""
+    df = df.copy()
+    df["dc_upper"] = df["high"].rolling(period).max()
+    df["dc_lower"] = df["low"].rolling(period).min()
+    df["dc_mid"]   = (df["dc_upper"] + df["dc_lower"]) / 2
+    return df
+
+
+# ── Z-Score ────────────────────────────────────────────────────────────────────
+
+def add_zscore(df: pd.DataFrame, period: int = 20) -> pd.DataFrame:
+    """Z-score of close vs N-day mean — statistical over/under-extension measure."""
+    df = df.copy()
+    rolling_mean = df["close"].rolling(period).mean()
+    rolling_std  = df["close"].rolling(period).std()
+    df[f"zscore_{period}"] = (df["close"] - rolling_mean) / rolling_std.replace(0, np.nan)
+    return df
+
+
 # ── All-in-one ─────────────────────────────────────────────────────────────────
 
 def add_all_indicators(df: pd.DataFrame) -> pd.DataFrame:

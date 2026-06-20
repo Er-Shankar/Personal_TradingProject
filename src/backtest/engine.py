@@ -1,239 +1,181 @@
-"""
-Backtest engine: simulate trades from a signal series and compute performance metrics.
+"""Event-driven long-only backtest ledger with realistic next-open execution."""
 
-Signal convention (signal column in DataFrame):
-   1  = enter long (buy next open)
-  -1  = exit long  (sell next open)
-   0  = hold current position
-
-Entry/exit price: next day's open after the signal fires (realistic — avoids look-ahead).
-Costs: 0.2% round-trip (0.1% brokerage each side + 0.1% STT on sell, India delivery).
-"""
-
+from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-ROUND_TRIP_COST = 0.002   # 0.2% total per trade
-RISK_FREE_RATE  = 0.06    # 6% annualised (India 91-day T-bill approx)
-TRADING_DAYS    = 252
+TRADING_DAYS = 252
+RISK_FREE_RATE = 0.06
+ROUND_TRIP_COST = 0.002
 
 
-def _generate_trades(df: pd.DataFrame, signal_col: str = "signal") -> pd.DataFrame:
-    """
-    Walk through signals and build a list of completed trades.
-    Returns DataFrame with columns: entry_date, exit_date, entry_price, exit_price, return_pct
-    """
-    trades = []
-    in_position = False
-    entry_date = entry_price = None
+@dataclass(frozen=True)
+class ExecutionCosts:
+    brokerage_each_side: float = 0.0005
+    stt_on_sell: float = 0.001
+    slippage_each_side: float = 0.0
 
-    signals = df[signal_col].values
-    opens   = df["open"].values
-    dates   = df["date"].values
+    @property
+    def entry_rate(self) -> float:
+        return self.brokerage_each_side + self.slippage_each_side
 
-    for i in range(len(df) - 1):
-        sig = signals[i]
-        next_open = opens[i + 1]
-        next_date = dates[i + 1]
-
-        if not in_position and sig == 1:
-            in_position  = True
-            entry_price  = next_open
-            entry_date   = next_date
-
-        elif in_position and sig == -1:
-            exit_price = next_open * (1 - ROUND_TRIP_COST)
-            ret = (exit_price - entry_price) / entry_price
-            trades.append({
-                "entry_date":   pd.Timestamp(entry_date),
-                "exit_date":    pd.Timestamp(next_date),
-                "entry_price":  round(entry_price, 2),
-                "exit_price":   round(next_open, 2),
-                "return_pct":   round(ret * 100, 3),
-                "days_held":    (pd.Timestamp(next_date) - pd.Timestamp(entry_date)).days,
-            })
-            in_position = False
-            entry_price = entry_date = None
-
-    # Close any open position at last available price
-    if in_position:
-        last = df.iloc[-1]
-        exit_price = last["close"] * (1 - ROUND_TRIP_COST)
-        ret = (exit_price - entry_price) / entry_price
-        trades.append({
-            "entry_date":   pd.Timestamp(entry_date),
-            "exit_date":    pd.Timestamp(last["date"]),
-            "entry_price":  round(entry_price, 2),
-            "exit_price":   round(last["close"], 2),
-            "return_pct":   round(ret * 100, 3),
-            "days_held":    (pd.Timestamp(last["date"]) - pd.Timestamp(entry_date)).days,
-        })
-
-    return pd.DataFrame(trades)
+    @property
+    def exit_rate(self) -> float:
+        return self.brokerage_each_side + self.stt_on_sell + self.slippage_each_side
 
 
-def _build_equity_curve(
+RISK_PROFILES = {
+    "none": {"initial_atr": None, "trailing_atr": None, "time_stop": None},
+    "reversion": {"initial_atr": 2.0, "trailing_atr": None, "time_stop": 90},
+    "trend": {"initial_atr": 2.0, "trailing_atr": 3.0, "time_stop": None},
+    "breakout": {"initial_atr": 2.0, "trailing_atr": 3.0, "time_stop": None},
+}
+
+
+def _profile(df: pd.DataFrame, risk_profile: str | None) -> dict:
+    name = risk_profile or df.attrs.get("risk_profile", "none")
+    return RISK_PROFILES.get(name, RISK_PROFILES["none"])
+
+
+def _simulate(
     df: pd.DataFrame,
-    trades: pd.DataFrame,
+    signal_col: str,
     initial_capital: float,
-) -> pd.Series:
-    """
-    Build daily equity curve.
-    - During a trade: capital grows/falls with the price.
-    - Between trades: equity holds the exit value of the last completed trade
-      (cash sitting idle, no reset to initial capital).
-    """
-    price_series = df.set_index("date")["close"]
-    # Start with NaN so ffill carries the correct capital across idle periods
-    equity = pd.Series(np.nan, index=price_series.index, dtype=float)
-    equity.iloc[0] = initial_capital  # seed the first day
+    costs: ExecutionCosts,
+    risk_profile: str | None,
+) -> tuple[pd.DataFrame, pd.Series]:
+    profile = _profile(df, risk_profile)
+    dates = pd.to_datetime(df["date"])
+    equity = pd.Series(index=dates, dtype=float, name="equity")
+    trades: list[dict] = []
+    cash = float(initial_capital)
+    shares = 0.0
+    entry_price = entry_date = None
+    entry_value = entry_fee = stop = None
+    bars_held = 0
+    highest_close = 0.0
+    mae = mfe = 0.0
 
-    if trades.empty:
-        return equity.ffill()
+    for i, row in df.iterrows():
+        date = pd.Timestamp(row["date"])
+        open_, high, low, close = map(float, (row["open"], row["high"], row["low"], row["close"]))
+        atr = float(row.get("atr_14", np.nan))
+        prior_signal = float(df.iloc[i - 1][signal_col]) if i else 0.0
+        exit_reason = None
+        exit_price = None
 
-    capital = initial_capital
-    for _, t in trades.iterrows():
-        mask = (price_series.index >= t["entry_date"]) & (price_series.index <= t["exit_date"])
-        period = price_series[mask]
-        if period.empty:
-            continue
-        growth = period / period.iloc[0]
-        equity[mask] = capital * growth
-        capital = capital * (1 + t["return_pct"] / 100)
+        if shares and prior_signal == -1:
+            exit_price, exit_reason = open_ * (1 - costs.slippage_each_side), "strategy_exit"
+        elif shares and stop is not None:
+            if open_ <= stop:
+                exit_price, exit_reason = open_ * (1 - costs.slippage_each_side), "gap_stop"
+            elif low <= stop:
+                exit_price, exit_reason = stop, "protective_stop"
+        if shares and exit_price is None and profile["time_stop"] and bars_held >= profile["time_stop"]:
+            exit_price, exit_reason = open_ * (1 - costs.slippage_each_side), "time_stop"
 
-    # ffill fills idle periods with the last known equity value (not initial_capital)
-    return equity.ffill()
+        if shares and exit_price is not None:
+            gross_value = shares * exit_price
+            exit_fee = gross_value * (costs.brokerage_each_side + costs.stt_on_sell)
+            cash = gross_value - exit_fee
+            gross_return = (exit_price / entry_price - 1) * 100
+            net_return = (cash / entry_value - 1) * 100
+            trades.append({
+                "entry_date": entry_date, "exit_date": date,
+                "entry_price": round(entry_price, 2), "exit_price": round(exit_price, 2),
+                "gross_return_pct": round(gross_return, 3), "return_pct": round(net_return, 3),
+                "entry_fee": round(entry_fee, 2), "exit_fee": round(exit_fee, 2),
+                "exit_reason": exit_reason, "days_held": (date - entry_date).days,
+                "bars_held": bars_held, "mae_pct": round(mae * 100, 2), "mfe_pct": round(mfe * 100, 2),
+                "initial_stop": round(float(entry_stop), 2) if entry_stop is not None else None,
+            })
+            shares = 0.0
+
+        if not shares and prior_signal == 1 and cash > 0:
+            fill = open_ * (1 + costs.slippage_each_side)
+            shares = cash / (fill * (1 + costs.brokerage_each_side))
+            entry_value = cash
+            entry_fee = shares * fill * costs.brokerage_each_side
+            entry_price, entry_date = fill, date
+            bars_held, highest_close, mae, mfe = 0, close, 0.0, 0.0
+            entry_stop = fill - profile["initial_atr"] * atr if profile["initial_atr"] and np.isfinite(atr) else None
+            stop = entry_stop
+            cash = 0.0
+
+        if shares:
+            bars_held += 1
+            mae = min(mae, low / entry_price - 1)
+            mfe = max(mfe, high / entry_price - 1)
+            highest_close = max(highest_close, close)
+            if profile["trailing_atr"] and np.isfinite(atr):
+                candidate = highest_close - profile["trailing_atr"] * atr
+                stop = max(stop or candidate, candidate)
+            equity.loc[date] = shares * close
+        else:
+            equity.loc[date] = cash
+
+    if shares:
+        row = df.iloc[-1]
+        exit_price = float(row["close"]) * (1 - costs.slippage_each_side)
+        gross_value = shares * exit_price
+        exit_fee = gross_value * (costs.brokerage_each_side + costs.stt_on_sell)
+        cash = gross_value - exit_fee
+        date = pd.Timestamp(row["date"])
+        trades.append({
+            "entry_date": entry_date, "exit_date": date, "entry_price": round(entry_price, 2),
+            "exit_price": round(exit_price, 2), "gross_return_pct": round((exit_price / entry_price - 1) * 100, 3),
+            "return_pct": round((cash / entry_value - 1) * 100, 3), "entry_fee": round(entry_fee, 2),
+            "exit_fee": round(exit_fee, 2), "exit_reason": "end_of_data",
+            "days_held": (date - entry_date).days, "bars_held": bars_held,
+            "mae_pct": round(mae * 100, 2), "mfe_pct": round(mfe * 100, 2),
+            "initial_stop": round(float(entry_stop), 2) if entry_stop is not None else None,
+        })
+        equity.iloc[-1] = cash
+
+    return pd.DataFrame(trades), equity
 
 
-def _compute_metrics(
-    trades: pd.DataFrame,
-    equity: pd.Series,
-    initial_capital: float,
-) -> dict:
-    """Compute standard strategy performance metrics."""
+def _compute_metrics(trades: pd.DataFrame, equity: pd.Series, initial_capital: float) -> dict:
     if trades.empty or len(equity) < 2:
         return {"error": "No trades generated"}
-
-    total_days  = (equity.index[-1] - equity.index[0]).days
-    years        = total_days / 365.25
-    final_value  = equity.iloc[-1]
-
-    cagr = (final_value / initial_capital) ** (1 / years) - 1 if years > 0 else 0
-
-    daily_returns = equity.pct_change().dropna()
-    excess_returns = daily_returns - RISK_FREE_RATE / TRADING_DAYS
-    sharpe = (
-        excess_returns.mean() / excess_returns.std() * np.sqrt(TRADING_DAYS)
-        if excess_returns.std() > 0 else 0
-    )
-
-    rolling_max = equity.cummax()
-    drawdowns   = (equity - rolling_max) / rolling_max
-    max_drawdown = drawdowns.min()
-
+    years = max((equity.index[-1] - equity.index[0]).days / 365.25, 1 / 365.25)
+    final = float(equity.iloc[-1])
+    returns = equity.pct_change().replace([np.inf, -np.inf], np.nan).dropna()
+    excess = returns - RISK_FREE_RATE / TRADING_DAYS
+    sharpe = excess.mean() / excess.std() * np.sqrt(TRADING_DAYS) if excess.std() > 0 else 0.0
+    dd = equity / equity.cummax() - 1
     rets = trades["return_pct"]
-    winners = rets[rets > 0]
-    losers  = rets[rets <= 0]
-
-    gross_profit = winners.sum() if not winners.empty else 0
-    gross_loss   = abs(losers.sum()) if not losers.empty else 0
-    profit_factor = gross_profit / gross_loss if gross_loss > 0 else float("inf")
-
+    winners, losers = rets[rets > 0], rets[rets <= 0]
+    gross_profit, gross_loss = winners.sum(), abs(losers.sum())
     return {
-        "total_trades":   len(trades),
-        "win_rate":       round(len(winners) / len(trades) * 100, 1) if len(trades) else 0,
-        "cagr":           round(cagr * 100, 2),
-        "sharpe":         round(sharpe, 3),
-        "max_drawdown":   round(max_drawdown * 100, 2),
-        "profit_factor":  round(profit_factor, 2),
-        "avg_return":     round(rets.mean(), 2),
-        "avg_days_held":  round(trades["days_held"].mean(), 1),
-        "total_return":   round((final_value / initial_capital - 1) * 100, 2),
-        "final_value":    round(final_value, 2),
+        "total_trades": len(trades), "win_rate": round((rets > 0).mean() * 100, 1),
+        "cagr": round(((final / initial_capital) ** (1 / years) - 1) * 100, 2),
+        "sharpe": round(float(sharpe), 3), "max_drawdown": round(float(dd.min() * 100), 2),
+        "profit_factor": round(float(gross_profit / gross_loss), 2) if gross_loss else float("inf"),
+        "avg_return": round(float(rets.mean()), 2), "expectancy": round(float(rets.mean()), 2),
+        "avg_days_held": round(float(trades["days_held"].mean()), 1),
+        "total_return": round((final / initial_capital - 1) * 100, 2), "final_value": round(final, 2),
+        "gross_total_return": round((np.prod(1 + trades["gross_return_pct"] / 100) - 1) * 100, 2),
+        "total_costs": round(float(trades["entry_fee"].sum() + trades["exit_fee"].sum()), 2),
     }
 
 
-def run_backtest(
-    df: pd.DataFrame,
-    signal_col: str = "signal",
-    initial_capital: float = 100_000,
-) -> tuple[dict, pd.DataFrame, pd.Series]:
-    """
-    Run a backtest on a single stock.
-
-    Args:
-        df: OHLCV DataFrame with a signal column (1=buy, -1=sell, 0=hold)
-        signal_col: name of the signal column
-        initial_capital: starting capital in INR
-
-    Returns:
-        (metrics dict, trades DataFrame, equity_curve Series)
-    """
-    df = df.copy().sort_values("date").reset_index(drop=True)
-    df["date"] = pd.to_datetime(df["date"])
-
-    trades   = _generate_trades(df, signal_col)
-    equity   = _build_equity_curve(df, trades, initial_capital)
-    metrics  = _compute_metrics(trades, equity, initial_capital)
-
-    return metrics, trades, equity
+def run_backtest(df, signal_col="signal", initial_capital=100_000, costs=None, risk_profile=None):
+    data = df.copy().sort_values("date").reset_index(drop=True)
+    data.attrs.update(df.attrs)
+    data["date"] = pd.to_datetime(data["date"])
+    trades, equity = _simulate(data, signal_col, initial_capital, costs or ExecutionCosts(), risk_profile)
+    return _compute_metrics(trades, equity, initial_capital), trades, equity
 
 
-def compare_to_buyhold(
-    df: pd.DataFrame,
-    initial_capital: float = 100_000,
-) -> dict:
-    """Return buy-and-hold benchmark metrics for the same period."""
-    df = df.copy().sort_values("date").reset_index(drop=True)
-    df["date"] = pd.to_datetime(df["date"])
-
-    prices = df.set_index("date")["close"]
+def compare_to_buyhold(df: pd.DataFrame, initial_capital: float = 100_000) -> dict:
+    data = df.copy().sort_values("date")
+    prices = data.set_index(pd.to_datetime(data["date"]))["close"]
     equity = prices / prices.iloc[0] * initial_capital
-
-    total_days = (df["date"].iloc[-1] - df["date"].iloc[0]).days
-    years = total_days / 365.25
-    cagr = (equity.iloc[-1] / initial_capital) ** (1 / years) - 1 if years > 0 else 0
-
-    daily_returns = equity.pct_change().dropna()
-    excess = daily_returns - RISK_FREE_RATE / TRADING_DAYS
-    sharpe = excess.mean() / excess.std() * np.sqrt(TRADING_DAYS) if excess.std() > 0 else 0
-
-    dd = (equity - equity.cummax()) / equity.cummax()
-
-    return {
-        "cagr":         round(cagr * 100, 2),
-        "sharpe":       round(sharpe, 3),
-        "max_drawdown": round(dd.min() * 100, 2),
-        "total_return": round((equity.iloc[-1] / initial_capital - 1) * 100, 2),
-    }
-
-
-if __name__ == "__main__":
-    import sys
-    from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from src.data.downloader import load_symbol
-    from src.analysis.indicators import add_all_indicators
-
-    print("Engine smoke test — random buy/sell signals on RELIANCE.NS")
-    df = load_symbol("RELIANCE.NS")
-    df = add_all_indicators(df)
-
-    # Inject a naive signal: buy every Jan 1, sell every Jul 1
-    df["signal"] = 0
-    df.loc[df["date"].dt.month == 1, "signal"] = 1
-    df.loc[df["date"].dt.month == 7, "signal"] = -1
-
-    metrics, trades, equity = run_backtest(df, initial_capital=100_000)
-    bh = compare_to_buyhold(df, initial_capital=100_000)
-
-    print(f"\nStrategy metrics:")
-    for k, v in metrics.items():
-        print(f"  {k:18}: {v}")
-
-    print(f"\nBuy-and-hold benchmark:")
-    for k, v in bh.items():
-        print(f"  {k:18}: {v}")
-
-    print(f"\nSample trades:")
-    print(trades.head(5).to_string(index=False))
+    years = max((equity.index[-1] - equity.index[0]).days / 365.25, 1 / 365.25)
+    returns = equity.pct_change().dropna()
+    excess = returns - RISK_FREE_RATE / TRADING_DAYS
+    return {"cagr": round(((equity.iloc[-1] / initial_capital) ** (1 / years) - 1) * 100, 2),
+            "sharpe": round(float(excess.mean() / excess.std() * np.sqrt(TRADING_DAYS)), 3),
+            "max_drawdown": round(float((equity / equity.cummax() - 1).min() * 100), 2),
+            "total_return": round(float((equity.iloc[-1] / initial_capital - 1) * 100), 2)}

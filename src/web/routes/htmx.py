@@ -87,9 +87,14 @@ def backtest_run():
 
         # Load strategy
         strat_map = {
-            "ema_cross":      "src.backtest.strategies.ema_cross",
-            "mean_reversion": "src.backtest.strategies.mean_reversion",
-            "breakout":       "src.backtest.strategies.breakout",
+            "ema_cross":        "src.backtest.strategies.ema_cross",
+            "adx_ema_cross":    "src.backtest.strategies.adx_ema_cross",
+            "supertrend":       "src.backtest.strategies.supertrend",
+            "mean_reversion":   "src.backtest.strategies.mean_reversion",
+            "zscore_reversion": "src.backtest.strategies.zscore_reversion",
+            "breakout":         "src.backtest.strategies.breakout",
+            "donchian":         "src.backtest.strategies.donchian",
+            "momentum_52w":     "src.backtest.strategies.momentum_52w",
         }
         import importlib
         mod = importlib.import_module(strat_map.get(strategy, "src.backtest.strategies.ema_cross"))
@@ -105,7 +110,7 @@ def backtest_run():
         dd_chart  = build_drawdown_chart(curves)
         mh_chart  = build_monthly_heatmap(equity) if not equity.empty else "{}"
 
-        trades_list = trades.head(50).to_dict(orient="records") if not trades.empty else []
+        trades_list = trades.tail(50).sort_values("entry_date", ascending=False).to_dict(orient="records") if not trades.empty else []
         bh["strategy"] = "Buy & Hold"
         metrics["strategy"] = strategy.replace("_"," ").title()
 
@@ -132,3 +137,51 @@ def signals_table():
         filtered = sig[sig["signal"] == sig_filter].to_dict(orient="records")
         rows = filtered
     return render_template("partials/signals_table.html", rows=rows, signal_type=sig_filter)
+
+
+@bp.route("/recommendations", methods=["POST"])
+def recommendations_run():
+    """Multi-strategy universe scan — returns ranked stock recommendations HTML."""
+    universe      = request.form.get("universe", "nifty50")
+    strategies    = request.form.getlist("strategies")   # multi-value checkbox list
+    start_date    = request.form.get("start_date", "2021-01-01")
+    top_n         = int(request.form.get("top_n", 10))
+    signal_filter = request.form.get("signal_filter", "ALL")
+    rank_by       = request.form.get("rank_by", "composite")
+
+    try:
+        from ..services.recommendations import compute_recommendations, ALL_STRATEGIES
+        from ..services.charts import build_strategy_wins_chart, build_reco_sector_chart
+
+        # Default: all strategies when none checked
+        if not strategies:
+            strategies = list(ALL_STRATEGIES.keys())
+
+        results, meta = compute_recommendations(
+            universe=universe,
+            strategies=strategies,
+            start_date=start_date,
+            top_n=top_n,
+            signal_filter=signal_filter,
+            rank_by=rank_by,
+        )
+
+        wins_chart   = build_strategy_wins_chart(meta["strategy_wins"])
+        sector_chart = build_reco_sector_chart(meta["sector_counts"])
+
+    except Exception as e:
+        log.exception(f"Recommendations error: {e}")
+        results = []
+        meta = {"error": str(e), "strategy_wins": {}, "sector_counts": {},
+                "total_scanned": 0, "total_universe": 0,
+                "elapsed_secs": 0, "strategies": [], "universe": universe,
+                "start_date": start_date}
+        wins_chart = sector_chart = "{}"
+
+    return render_template(
+        "partials/recommendations_results.html",
+        results=results,
+        meta=meta,
+        wins_chart=wins_chart,
+        sector_chart=sector_chart,
+    )

@@ -29,8 +29,8 @@ def _cached(key, loader_fn):
 # ── Public loaders ─────────────────────────────────────────────────────────────
 
 def get_universe(index: str = "nifty500") -> pd.DataFrame:
-    from src.data.universe import load_universe
-    return _cached(f"universe_{index}", lambda: load_universe(index))
+    from src.data.universe import fetch_universe
+    return _cached(f"universe_{index}", lambda: fetch_universe(index))
 
 
 def get_signals() -> pd.DataFrame:

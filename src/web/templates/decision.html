@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ recommendation.symbol }} Decision Dossier{% endblock %}
+{% block pretitle %}Evidence-based decision{% endblock %}
+{% block page_title %}{{ recommendation.symbol }} · {{ recommendation.strategy }}{% endblock %}
+{% block header_actions %}
+<a class="btn btn-sm btn-outline-secondary" href="/export/decision/{{ recommendation.symbol }}/{{ strategy_key }}.json">JSON</a>
+<a class="btn btn-sm btn-outline-secondary" href="/export/decision/{{ recommendation.symbol }}/{{ strategy_key }}.csv">CSV</a>
+{% endblock %}
+{% block content %}
+{% set r = recommendation %}{% set p = r.trade_plan %}{% set v = r.validation %}
+<div class="alert {{ 'alert-success' if r.setup_state in ['READY','ACTIVE'] and r.actionable else ('alert-danger' if r.setup_state == 'INVALID' else 'alert-warning') }} mb-3">
+  <div class="d-flex justify-content-between flex-wrap gap-2"><div><strong class="fs-3">{{ r.setup_state }}</strong> · {{ p.next_action }}</div><div>Data: {{ r.data_date }} · Method {{ r.methodology_version }}</div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-3"><div class="kpi-card" style="--c:#4FC3F7"><div class="kpi-label">Market regime</div><div class="kpi-value fs-4">{{ r.regime|replace('_',' ')|title }}</div></div></div>
+  <div class="col-lg-3"><div class="kpi-card" style="--c:{{ '#1DB954' if v.eligible else '#FF4B4B' }}"><div class="kpi-label">Strategy evidence</div><div class="kpi-value fs-4">{{ 'ELIGIBLE' if v.eligible else 'RESEARCH ONLY' }}</div></div></div>
+  <div class="col-lg-3"><div class="kpi-card" style="--c:#FFA500"><div class="kpi-label">OOS Sharpe / Trades</div><div class="kpi-value fs-4">{{ v.oos_sharpe }} / {{ v.oos_trades }}</div></div></div>
+  <div class="col-lg-3"><div class="kpi-card" style="--c:#CE93D8"><div class="kpi-label">OOS Max DD</div><div class="kpi-value fs-4">{{ v.oos_max_drawdown }}%</div></div></div>
+</div>
+<div class="row g-3">
+ <div class="col-lg-7">
+  <div class="card mb-3"><div class="card-header">Why selected — evidence and failures</div><div class="card-body">
+   {% for e in r.evidence %}<div class="d-flex justify-content-between border-bottom py-2"><span>{{ '✓' if e.passed else '✕' }} {{ e.label }}</span><span>{{ e.value }} / {{ e.threshold }}</span></div>{% endfor %}
+   {% for reason in v.rejection_reasons %}<div class="text-danger py-1">✕ {{ reason }}</div>{% endfor %}
+  </div></div>
+  <div class="card mb-3"><div class="card-header">Walk-forward validation</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Year</th><th>Trades</th><th>Return</th><th>Sharpe</th><th>Max DD</th></tr></thead><tbody>
+   {% for f in v.folds %}<tr><td>{{ f.year }}</td><td>{{ f.trades }}</td><td>{{ f.total_return }}%</td><td>{{ f.sharpe }}</td><td>{{ f.max_drawdown }}%</td></tr>{% endfor %}
+  </tbody></table></div></div>
+  <div class="card"><div class="card-header">Market context — separate from strategy signal</div><div class="card-body"><strong>{{ r.market_context.get('signal','—') }}</strong> · score {{ r.market_context.get('score','—') }}<div class="text-muted mt-2">{{ r.market_context.get('reasons','No generic context available') }}</div></div></div>
+  <div class="card mt-3"><div class="card-header">Audit history</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Data date</th><th>State</th><th>Actionable</th><th>Recorded</th></tr></thead><tbody>{% for h in history %}<tr><td>{{ h.data_date }}</td><td>{{ h.setup_state }}</td><td>{{ 'Yes' if h.actionable else 'No' }}</td><td>{{ h.created_at }}</td></tr>{% else %}<tr><td colspan="4" class="text-muted">History is recorded by the daily research job.</td></tr>{% endfor %}</tbody></table></div></div>
+ </div>
+ <div class="col-lg-5">
+  <div class="card mb-3"><div class="card-header">Strategy-specific trade plan</div><div class="card-body">
+   <dl class="row"><dt class="col-5">Entry</dt><dd class="col-7">{{ p.estimated_entry or 'Wait for trigger' }}</dd><dt class="col-5">Method</dt><dd class="col-7">{{ p.entry_method }}</dd><dt class="col-5">Stop</dt><dd class="col-7 text-danger">{{ p.stop_loss or 'Not armed' }}</dd><dt class="col-5">1R / 2R</dt><dd class="col-7">{{ p.one_r or '—' }} / {{ p.two_r or '—' }}</dd><dt class="col-5">Exit</dt><dd class="col-7">{{ p.strategy_exit }}</dd><dt class="col-5">Time stop</dt><dd class="col-7">{{ p.time_stop }}</dd></dl>
+  </div></div>
+  <div class="card mb-3"><div class="card-header">Can I take this trade?</div><div class="card-body">
+   <div class="fs-3 fw-bold {{ 'text-success' if p.sizing.allowed else 'text-warning' }}">{{ 'YES' if p.sizing.allowed and r.actionable else 'NOT NOW' }}</div>
+   <div>Quantity: <strong>{{ p.sizing.quantity }}</strong></div><div>Capital: ₹{{ p.sizing.capital_required }}</div><div>Maximum loss: ₹{{ p.sizing.max_loss }}</div><div>Risk budget: ₹{{ p.sizing.risk_budget }}</div><small class="text-muted">{{ p.sizing.reason }}</small>
+  </div></div>
+  <div class="card"><div class="card-header">Monitoring and invalidation</div><div class="card-body"><div>{{ p.next_action }}</div>{% for item in p.invalidation %}<div class="text-muted mt-2">• {{ item }}</div>{% endfor %}</div></div>
+ </div>
+</div>
+{% endblock %}

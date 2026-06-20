@@ -22,4 +22,5 @@ def generate_signals(df: pd.DataFrame) -> pd.DataFrame:
     df["signal"] = 0
     df.loc[bullish_cross, "signal"] = 1
     df.loc[bearish_cross, "signal"] = -1
+    df.attrs["risk_profile"] = "trend"
     return df

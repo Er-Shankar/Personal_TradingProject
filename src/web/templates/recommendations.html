@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Stock Recommendations — Trading Terminal{% endblock %}
+{% block pretitle %}Strategy Research{% endblock %}
+{% block page_title %}Stock Recommendations{% endblock %}
+
+{% block header_actions %}
+<span class="text-muted small">Multi-strategy backtested universe scan</span>
+{% endblock %}
+
+{% block content %}
+
+<div class="row g-3">
+
+  <!-- ── Left: controls ──────────────────────────────────────────────────────── -->
+  <div class="col-lg-3">
+    <form id="reco-form"
+          hx-post="/htmx/recommendations"
+          hx-target="#reco-results"
+          hx-indicator="#reco-spinner"
+          hx-swap="innerHTML">
+
+      <!-- Universe -->
+      <div class="card mb-3">
+        <div class="card-header fw-semibold">Universe</div>
+        <div class="card-body py-2">
+          <label class="form-check mb-1">
+            <input class="form-check-input" type="radio" name="universe" value="nifty50" checked>
+            <span class="form-check-label">Nifty 50 <span class="text-muted small">(~25s)</span></span>
+          </label>
+          <label class="form-check mb-1">
+            <input class="form-check-input" type="radio" name="universe" value="nifty100">
+            <span class="form-check-label">Nifty 100 <span class="text-muted small">(~50s)</span></span>
+          </label>
+          <label class="form-check">
+            <input class="form-check-input" type="radio" name="universe" value="nifty200">
+            <span class="form-check-label">Nifty 200 <span class="text-muted small">(~2min)</span></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Strategies -->
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center fw-semibold">
+          Strategies
+          <div>
+            <a href="#" class="text-muted small me-2" onclick="checkAll(true);return false">All</a>
+            <a href="#" class="text-muted small" onclick="checkAll(false);return false">None</a>
+          </div>
+        </div>
+        <div class="card-body py-2" id="strat-checkboxes">
+          {% for strat in strategies %}
+          <label class="form-check mb-1">
+            <input class="form-check-input strat-cb" type="checkbox"
+                   name="strategies" value="{{ strat.key }}" checked>
+            <span class="form-check-label d-flex align-items-center gap-2">
+              <span class="strat-dot" style="background:{{ strat.color }}"></span>
+              {{ strat.key }}
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="card mb-3">
+        <div class="card-header fw-semibold">Settings</div>
+        <div class="card-body py-2">
+
+          <div class="mb-2">
+            <label class="form-label small mb-1">Backtest period</label>
+            <select class="form-select form-select-sm" name="start_date">
+              <option value="2022-01-01">Last 4 years (faster)</option>
+              <option value="2021-01-01" selected>Last 5 years</option>
+              <option value="2019-01-01">Last 7 years</option>
+              <option value="2016-01-01">Last 10 years</option>
+            </select>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small mb-1">Top N results</label>
+            <select class="form-select form-select-sm" name="top_n">
+              <option value="10" selected>Top 10</option>
+              <option value="20">Top 20</option>
+              <option value="30">Top 30</option>
+            </select>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small mb-1">Signal filter</label>
+            <select class="form-select form-select-sm" name="signal_filter">
+              <option value="ALL" selected>All signals</option>
+              <option value="BUY">BUY only</option>
+            </select>
+          </div>
+
+          <div class="mb-0">
+            <label class="form-label small mb-1">Rank by</label>
+            <select class="form-select form-select-sm" name="rank_by">
+              <option value="composite" selected>Composite Score</option>
+              <option value="cagr">CAGR %</option>
+              <option value="sharpe">Sharpe Ratio</option>
+              <option value="alpha">Alpha vs B&H</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-brand w-100 mb-2">
+        <span id="reco-spinner" class="htmx-indicator spinner-border spinner-border-sm me-1"></span>
+        <i class="ti ti-sparkles me-1"></i> Run Analysis
+      </button>
+      <div class="text-muted small text-center">
+        Results cached 2 hrs — same config returns instantly
+      </div>
+
+    </form>
+  </div>
+
+  <!-- ── Right: results ──────────────────────────────────────────────────────── -->
+  <div class="col-lg-9">
+    <div id="reco-results">
+      <div class="card">
+        <div class="card-body text-center text-muted py-5">
+          <i class="ti ti-sparkles" style="font-size:3rem;opacity:.3"></i>
+          <h3 class="mt-3">Configure & Run</h3>
+          <p class="mb-0">
+            Select universe + strategies, click <strong>Run Analysis</strong>.<br>
+            The engine backtests every stock with every strategy and surfaces the best picks.
+          </p>
+          <div class="mt-3 small text-muted">
+            <strong>Composite score</strong> weights:
+            40% CAGR · 25% Sharpe · 20% Signal confidence · 15% Alpha vs B&H
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function checkAll(val) {
+  document.querySelectorAll('.strat-cb').forEach(cb => cb.checked = val);
+}
+</script>
+<style>
+.strat-dot { display:inline-block; width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+</style>
+{% endblock %}

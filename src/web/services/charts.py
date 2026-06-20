@@ -250,10 +250,15 @@ def build_stock_chart(
 def build_equity_curve(equity_curves: dict, height: int = 380) -> str:
     """Overlay equity curves for multiple strategies."""
     COLORS = {
-        "Buy & Hold":    "#888",
-        "EMA Cross":     BUY_COLOR,
-        "Mean Reversion":"#4FC3F7",
-        "Breakout":      HOLD_COLOR,
+        "Buy & Hold":        "#888",
+        "EMA Cross":         BUY_COLOR,
+        "ADX EMA Cross":     "#26C6DA",
+        "SuperTrend":        "#FF9800",
+        "Mean Reversion":    "#4FC3F7",
+        "Z-Score Reversion": "#BA68C8",
+        "Breakout":          HOLD_COLOR,
+        "Donchian":          "#EF5350",
+        "52W Momentum":      "#66BB6A",
     }
     fig = go.Figure()
     for name, equity in equity_curves.items():
@@ -279,8 +284,17 @@ def _hex_rgba(hex_color: str, alpha: float = 0.15) -> str:
 
 def build_drawdown_chart(equity_curves: dict, height: int = 200) -> str:
     fig = go.Figure()
-    COLORS = {"Buy & Hold":"#888888","EMA Cross":BUY_COLOR,
-               "Mean Reversion":"#4FC3F7","Breakout":HOLD_COLOR}
+    COLORS = {
+        "Buy & Hold":        "#888888",
+        "EMA Cross":         BUY_COLOR,
+        "ADX EMA Cross":     "#26C6DA",
+        "SuperTrend":        "#FF9800",
+        "Mean Reversion":    "#4FC3F7",
+        "Z-Score Reversion": "#BA68C8",
+        "Breakout":          HOLD_COLOR,
+        "Donchian":          "#EF5350",
+        "52W Momentum":      "#66BB6A",
+    }
     for name, equity in equity_curves.items():
         if equity is None or equity.empty:
             continue
@@ -352,6 +366,60 @@ def build_sector_treemap(sector_data: list) -> str:
     layout["height"] = 380
     layout["margin"] = dict(l=0, r=0, t=10, b=0)
     layout["coloraxis_showscale"] = False
+    fig.update_layout(**layout)
+    return _fig_json(fig)
+
+
+def build_strategy_wins_chart(win_counts: dict) -> str:
+    """Horizontal bar — how many top picks each strategy is 'best' for."""
+    if not win_counts:
+        return "{}"
+    STRAT_COLORS = {
+        "EMA Cross":          "#1DB954",
+        "ADX EMA Cross":      "#26C6DA",
+        "SuperTrend":         "#FF9800",
+        "Mean Reversion":     "#4FC3F7",
+        "Z-Score Reversion":  "#BA68C8",
+        "Breakout":           "#FFA726",
+        "Donchian":           "#EF5350",
+        "52W Momentum":       "#66BB6A",
+    }
+    strats = list(win_counts.keys())
+    counts = list(win_counts.values())
+    colors = [STRAT_COLORS.get(s, "#888") for s in strats]
+
+    fig = go.Figure(go.Bar(
+        x=counts, y=strats, orientation="h",
+        marker_color=colors,
+        text=counts, textposition="outside",
+        textfont=dict(color="#ccc", size=11),
+    ))
+    layout = {**_DARK_LAYOUT, "height": max(180, len(strats) * 32 + 60),
+              "title": dict(text="Strategy Wins", font=dict(size=13)),
+              "margin": dict(l=0, r=40, t=40, b=0),
+              "xaxis": dict(showgrid=False, showticklabels=False),
+              "yaxis": dict(showgrid=False)}
+    fig.update_layout(**layout)
+    return _fig_json(fig)
+
+
+def build_reco_sector_chart(sector_counts: dict) -> str:
+    """Donut showing sector distribution of top recommendations."""
+    if not sector_counts:
+        return "{}"
+    sectors = list(sector_counts.keys())
+    counts  = list(sector_counts.values())
+
+    fig = go.Figure(go.Pie(
+        labels=sectors, values=counts,
+        hole=0.55, textinfo="label+percent",
+        textfont_size=11,
+        marker=dict(line=dict(color="#111520", width=2)),
+    ))
+    layout = {**_DARK_LAYOUT, "height": max(220, len(sectors) * 18 + 80),
+              "title": dict(text="Sector Distribution", font=dict(size=13)),
+              "showlegend": False,
+              "margin": dict(l=0, r=0, t=40, b=10)}
     fig.update_layout(**layout)
     return _fig_json(fig)
 

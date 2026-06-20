@@ -13,14 +13,17 @@ from flask import Flask
 
 def create_app() -> Flask:
     app = Flask(__name__, static_folder="static", template_folder="templates")
-    app.config["SECRET_KEY"] = "trading-terminal-dev"
+    import os
+    app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY", "trading-terminal-dev-only")
 
-    from .routes import overview, stocks, screener, strategy_lab, misc, api, htmx
+    from .routes import overview, stocks, screener, strategy_lab, misc, api, htmx, recommendations, decision
 
     app.register_blueprint(overview.bp)
     app.register_blueprint(stocks.bp)
     app.register_blueprint(screener.bp)
     app.register_blueprint(strategy_lab.bp)
+    app.register_blueprint(recommendations.bp)
+    app.register_blueprint(decision.bp)
     app.register_blueprint(misc.bp)
     app.register_blueprint(api.bp)
     app.register_blueprint(htmx.bp)

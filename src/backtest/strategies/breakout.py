@@ -35,4 +35,5 @@ def generate_signals(
 
     # If both fire same day, exit wins
     df.loc[breakout & below_ema50, "signal"] = -1
+    df.attrs["risk_profile"] = "breakout"
     return df

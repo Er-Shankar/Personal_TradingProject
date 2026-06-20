@@ -37,9 +37,34 @@ def watchlist():
         conn.commit()
         conn.close()
         return jsonify({"ok": True})
-    elif request.method == "DELETE":
-        body = request.get_json()
-        conn.execute("DELETE FROM watchlist WHERE symbol=?", (body.get("symbol",""),))
+    body = request.get_json()
+    conn.execute("DELETE FROM watchlist WHERE symbol=?", (body.get("symbol", ""),))
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True})
+
+
+@bp.route("/alerts")
+def alerts():
+    from ..services.alerts import list_alerts
+    return jsonify(list_alerts(request.args.get("unread") == "1"))
+
+
+@bp.route("/alerts/<int:alert_id>/ack", methods=["POST"])
+def alert_ack(alert_id):
+    from ..services.alerts import acknowledge
+    acknowledge(alert_id)
+    return jsonify({"ok": True})
+
+
+@bp.route("/settings/risk", methods=["GET", "PUT"])
+def risk_settings():
+    import json
+    from ..db import get_db
+    conn = get_db()
+    if request.method == "PUT":
+        value = request.get_json(force=True)
+        conn.execute("INSERT OR REPLACE INTO settings(key,value_json,updated_at) VALUES('risk',?,datetime('now'))", (json.dumps(value),))
         conn.commit()
-        conn.close()
-        return jsonify({"ok": True})
+    row = conn.execute("SELECT value_json FROM settings WHERE key='risk'").fetchone(); conn.close()
+    return jsonify(json.loads(row[0]))

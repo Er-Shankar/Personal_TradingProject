@@ -65,6 +65,13 @@
             </a>
           </li>
 
+          <li class="nav-item">
+            <a class="nav-link {% if '/recommendations' in request.path %}active{% endif %}" href="/recommendations">
+              <span class="nav-link-icon"><i class="ti ti-sparkles"></i></span>
+              <span class="nav-link-title">Recommendations</span>
+            </a>
+          </li>
+
           <li class="nav-item mt-2">
             <div class="nav-link-title text-muted px-2" style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase">Research</div>
           </li>
@@ -87,6 +94,12 @@
             <a class="nav-link {% if '/data-health' in request.path %}active{% endif %}" href="/data-health">
               <span class="nav-link-icon"><i class="ti ti-heartbeat"></i></span>
               <span class="nav-link-title">Data Health</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if '/alerts' in request.path %}active{% endif %}" href="/alerts">
+              <span class="nav-link-icon"><i class="ti ti-bell"></i></span>
+              <span class="nav-link-title">Alerts</span>
             </a>
           </li>
 

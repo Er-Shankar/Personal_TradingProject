@@ -29,4 +29,5 @@ def generate_signals(
     df["signal"] = 0
     df.loc[buy_signal,  "signal"] = 1
     df.loc[sell_signal, "signal"] = -1
+    df.attrs["risk_profile"] = "reversion"
     return df

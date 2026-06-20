@@ -2,6 +2,7 @@
 
 This file tells Claude (and any AI assistant) how to work in this codebase.
 **Update this file whenever a significant module is added, renamed, or restructured.**
+Record user-visible releases and verification notes in `CHANGELOG.md` as well.
 
 ---
 
@@ -38,10 +39,24 @@ Goal: data → indicators → backtests → daily signals → live dashboard.
 | Daily signal script | `scripts/generate_signals.py` | Done — writes data/signals/latest.csv |
 
 | Dashboard | `src/dashboard/app.py` | Done — 5 pages, dark theme, Plotly charts |
+| Flask terminal | `src/web/` | Primary UI — decision dossiers, strict recommendations, alerts |
+| Research service | `src/web/services/research.py` | Walk-forward gate, regimes, setup states, trade plans, sizing |
+| Alert service | `src/web/services/alerts.py` | SQLite alert center + optional Slack webhook |
 
 ### What is not yet built
 
-- Nothing remaining from original roadmap — all phases complete
+- Point-in-time constituent history (survivorship bias remains disclosed)
+- Live broker execution (intentionally out of scope)
+- Full fundamental valuation workflow (intentionally deferred)
+
+## Evidence-gated recommendations
+
+- Generic BUY/SELL scores are context only; strategy signals drive setup state.
+- States: WAIT, READY, ACTIVE, EXIT, INVALID.
+- Actionable requires the strict rolling walk-forward gate and a current entry/active signal.
+- Default risk is 0.5% of ₹1L with a 10% single-position cap.
+- Run `python scripts/daily_research.py nifty50` after data/signals refresh.
+- `SLACK_WEBHOOK_URL` is optional; missing configuration never breaks analysis.
 
 ---
 
