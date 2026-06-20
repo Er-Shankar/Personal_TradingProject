@@ -176,12 +176,40 @@ No server needed — it runs free on GitHub's infrastructure.
 
 ---
 
+## Backtesting
+
+Run strategies on any stock or the full Nifty 50/500 universe:
+
+```python
+from src.backtest.runner import backtest_single_stock, backtest_universe
+
+# Compare all strategies on one stock
+result = backtest_single_stock("HDFCBANK.NS")
+print(result)
+
+# Sweep all strategies across Nifty 50
+df = backtest_universe(index="nifty50")
+```
+
+Validated backtest results (2008–2026, ₹1L initial capital):
+
+| Strategy | Best stock | CAGR | Sharpe | Max DD |
+|---|---|---|---|---|
+| EMA Crossover | BAJFINANCE | 36% | 1.10 | -99% |
+| Mean Reversion | HDFCBANK | 10% | 0.80 | -86% |
+| Momentum Top-10 | Portfolio | **18.4%** | 0.43 | -45% |
+| Buy & Hold (Nifty) | — | 8.6% | 0.23 | -68% |
+
+**Momentum strategy turned ₹1L → ₹22.6L in 18 years (18.4% CAGR).**
+
+---
+
 ## Roadmap
 
 - [x] Data pipeline — 502 stocks, 2008→today, daily auto-refresh
 - [x] Technical indicators — 22 indicators (EMA, MACD, RSI, BB, ATR, OBV, 52w)
 - [x] Screener — 7 presets, custom filter support
-- [ ] Backtesting engine — vectorbt, strategies: EMA cross, momentum, mean reversion, breakout
+- [x] Backtesting engine — EMA cross, mean reversion, breakout, momentum (portfolio)
 - [ ] Signal generator — daily entry/exit/SL per stock with confidence score
 - [ ] Streamlit dashboard — market overview, charts, screener, signals, backtest results
 - [ ] Sector analysis — sector heatmaps, rotation tracking

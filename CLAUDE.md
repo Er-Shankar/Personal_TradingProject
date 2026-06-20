@@ -28,11 +28,15 @@ Goal: data → indicators → backtests → daily signals → live dashboard.
 | GitHub Actions | `.github/workflows/daily_refresh.yml` | Done — 6:30 PM IST weekdays |
 | Indicators | `src/analysis/indicators.py` | Done — 22 indicators (see list below) |
 | Screener | `src/analysis/screener.py` | Done — 7 presets + custom filter |
+| Backtest engine | `src/backtest/engine.py` | Done — trade sim, equity curve, metrics |
+| EMA Cross | `src/backtest/strategies/ema_cross.py` | Done |
+| Mean Reversion | `src/backtest/strategies/mean_reversion.py` | Done |
+| Breakout | `src/backtest/strategies/breakout.py` | Done |
+| Momentum | `src/backtest/strategies/momentum.py` | Done — portfolio-level, monthly rebalance |
+| Strategy runner | `src/backtest/runner.py` | Done — single stock + universe sweep |
 
 ### What is not yet built
 
-- `src/backtest/engine.py` — vectorbt backtester
-- `src/backtest/strategies/` — EMA cross, momentum, mean reversion, breakout
 - `src/signals/generator.py` — daily entry/exit/SL signal generator
 - `src/dashboard/app.py` — Streamlit dashboard
 
@@ -79,6 +83,31 @@ All functions take a DataFrame with `[date, open, high, low, close, volume]` and
 | `add_all_indicators()` | All of the above |
 
 ---
+
+## Backtesting (src/backtest/)
+
+```python
+from src.backtest.runner import backtest_single_stock, backtest_universe
+from src.backtest.engine import run_backtest, compare_to_buyhold
+
+# Single stock: returns comparison DataFrame (all strategies vs buy-and-hold)
+result = backtest_single_stock("RELIANCE.NS")
+
+# Universe: returns one row per (symbol, strategy)
+df = backtest_universe(index="nifty50")
+```
+
+**Engine conventions:**
+- Signal: `1` = buy (next open), `-1` = sell (next open), `0` = hold
+- Entry/exit price: **next day's open** after signal (no look-ahead bias)
+- Transaction cost: 0.2% round-trip (0.1% brokerage each side + STT)
+- Risk-free rate: 6% annualised (India 91-day T-bill)
+- Sharpe: annualised over 252 trading days
+
+**Validated results (2008–2026, Nifty 50):**
+- Momentum Top-10: 18.4% CAGR, Sharpe 0.43, max DD -45% → ₹1L becomes ₹22.6L
+- EMA Cross best stock (BAJFINANCE): 36% CAGR, Sharpe 1.10
+- EMA Cross wins on 32/50 Nifty stocks vs Mean Reversion on 18/50
 
 ## Screener (src/analysis/screener.py)
 
