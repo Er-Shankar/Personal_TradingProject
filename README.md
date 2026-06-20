@@ -66,7 +66,7 @@ Personal_TradingProject/
 ### 1. Clone and install dependencies
 
 ```bash
-git clone https://github.com/<your-username>/Personal_TradingProject.git
+git clone https://github.com/Er-Shankar/Personal_TradingProject.git
 cd Personal_TradingProject
 pip install -r requirements.txt
 ```

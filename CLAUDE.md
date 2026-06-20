@@ -10,6 +10,9 @@ This file tells Claude (and any AI assistant) how to work in this codebase.
 Personal Indian equity trading research platform. Python-only. NSE-focused.
 Goal: data → indicators → backtests → daily signals → live dashboard.
 
+**GitHub:** https://github.com/Er-Shankar/Personal_TradingProject
+**Username:** Er-Shankar
+
 ---
 
 ## Current State (last updated: 2026-06-20)
