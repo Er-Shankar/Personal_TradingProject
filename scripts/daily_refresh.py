@@ -19,6 +19,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger(__name__)
 
 INDEX = "nifty500"
+INDICES = ["^NSEI", "^BSESN"]   # Nifty 50 and Sensex
 
 
 def _last_stored_date(yf_symbol: str) -> date | None:
@@ -41,7 +42,9 @@ def run_refresh(force_full: bool = False) -> dict:
     # Refresh universe list weekly (picks up new IPOs)
     universe = fetch_universe(INDEX, force_refresh=True)
     yf_symbols = universe["yf_symbol"].tolist()
-    log.info(f"Universe: {len(yf_symbols)} stocks")
+    # Always include indices alongside stocks
+    yf_symbols = yf_symbols + INDICES
+    log.info(f"Universe: {len(yf_symbols)} stocks + {len(INDICES)} indices")
 
     today = date.today()
     yesterday = today - timedelta(days=1)

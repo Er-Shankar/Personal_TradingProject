@@ -58,9 +58,17 @@ def get_stock_data(yf_symbol: str, years: int = 3):
 
 @st.cache_data(ttl=3600)
 def get_nifty50():
-    df = load_symbol("^NSEI")
-    df["date"] = pd.to_datetime(df["date"])
-    return df
+    try:
+        df = load_symbol("^NSEI")
+        df["date"] = pd.to_datetime(df["date"])
+        return df
+    except FileNotFoundError:
+        # Download on-the-fly if not cached locally
+        from src.data.downloader import download_historical
+        download_historical(["^NSEI"], show_progress=False)
+        df = load_symbol("^NSEI")
+        df["date"] = pd.to_datetime(df["date"])
+        return df
 
 
 # ── Colour helpers ─────────────────────────────────────────────────────────────
