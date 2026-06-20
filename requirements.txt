@@ -2,13 +2,12 @@
 yfinance>=0.2.40
 pandas>=2.0.0
 numpy>=1.26.0
-pyarrow>=14.0.0       # parquet read/write
+pyarrow>=14.0.0
 
-# Indicators
-pandas-ta>=0.3.14b
+# Indicators — pure pandas/numpy implementation (no TA-Lib or pandas-ta needed)
 
-# Backtesting
-vectorbt>=0.26.0
+# Backtesting (install separately — needs numba which requires Python <3.13)
+# pip install vectorbt
 
 # Dashboard
 streamlit>=1.35.0
@@ -17,5 +16,4 @@ plotly>=5.20.0
 # Utilities
 requests>=2.31.0
 python-dotenv>=1.0.0
-schedule>=1.2.0
 tqdm>=4.66.0
