@@ -198,9 +198,13 @@ def generate_all_signals(
     return df
 
 
-def save_signals(df: pd.DataFrame, out_dir: str = "data/signals") -> str:
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+_SIGNALS_DIR  = _PROJECT_ROOT / "data" / "signals"
+
+
+def save_signals(df: pd.DataFrame, out_dir: str | None = None) -> str:
     """Save signals to a dated CSV and overwrite latest.csv."""
-    out = Path(out_dir)
+    out = Path(out_dir) if out_dir else _SIGNALS_DIR
     out.mkdir(parents=True, exist_ok=True)
 
     today = date.today().strftime("%Y-%m-%d")
@@ -213,8 +217,8 @@ def save_signals(df: pd.DataFrame, out_dir: str = "data/signals") -> str:
     return str(dated_path)
 
 
-def load_latest_signals(out_dir: str = "data/signals") -> pd.DataFrame:
-    path = Path(out_dir) / "latest.csv"
+def load_latest_signals(out_dir: str | None = None) -> pd.DataFrame:
+    path = (Path(out_dir) if out_dir else _SIGNALS_DIR) / "latest.csv"
     if not path.exists():
         raise FileNotFoundError("No signals found. Run generate_all_signals() first.")
     return pd.read_csv(path)
