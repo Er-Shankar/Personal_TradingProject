@@ -196,6 +196,25 @@ No server needed — it runs free on GitHub's infrastructure.
 
 ---
 
+## Dashboard
+
+```bash
+streamlit run src/dashboard/app.py
+# Opens at http://localhost:8501
+```
+
+5 pages:
+
+| Page | What it shows |
+|---|---|
+| 📊 Market Overview | Nifty 50 chart, signal mix donut, sector heatmap, top BUY table |
+| 🎯 Today's Signals | All 502 stocks with BUY/SELL/HOLD, filters by signal/sector/confidence, detail card with entry/SL/target |
+| 🔍 Stock Explorer | Candlestick + EMA/BB overlays, RSI and MACD subplots, live signal for any stock |
+| ⚡ Screener | Run any of 7 presets on Nifty 50 or 500, sector breakdown chart |
+| 📈 Backtest | Run all 3 strategies on any stock, CAGR bar chart vs buy-and-hold, full metric cards |
+
+---
+
 ## Tech Stack
 
 | Layer | Tool |
@@ -244,8 +263,7 @@ Validated backtest results (2008–2026, ₹1L initial capital):
 - [x] Screener — 7 presets, custom filter support
 - [x] Backtesting engine — EMA cross, mean reversion, breakout, momentum (portfolio)
 - [x] Signal generator — daily BUY/SELL/HOLD with entry, stop-loss, target, confidence score
-- [ ] Streamlit dashboard — market overview, charts, screener, signals, backtest results
-- [ ] Sector analysis — sector heatmaps, rotation tracking
+- [x] Streamlit dashboard — market overview, charts, screener, signals, backtest results
 
 ---
 

@@ -37,9 +37,11 @@ Goal: data → indicators → backtests → daily signals → live dashboard.
 | Signal generator | `src/signals/generator.py` | Done — BUY/SELL/HOLD + entry/SL/target |
 | Daily signal script | `scripts/generate_signals.py` | Done — writes data/signals/latest.csv |
 
+| Dashboard | `src/dashboard/app.py` | Done — 5 pages, dark theme, Plotly charts |
+
 ### What is not yet built
 
-- `src/dashboard/app.py` — Streamlit dashboard
+- Nothing remaining from original roadmap — all phases complete
 
 ---
 
