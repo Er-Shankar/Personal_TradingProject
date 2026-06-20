@@ -77,13 +77,19 @@ def _build_equity_curve(
     trades: pd.DataFrame,
     initial_capital: float,
 ) -> pd.Series:
-    """Build daily equity curve: capital grows during trades, stays flat otherwise."""
-    # Use date as index so we can align by date
+    """
+    Build daily equity curve.
+    - During a trade: capital grows/falls with the price.
+    - Between trades: equity holds the exit value of the last completed trade
+      (cash sitting idle, no reset to initial capital).
+    """
     price_series = df.set_index("date")["close"]
-    equity = pd.Series(initial_capital, index=price_series.index, dtype=float)
+    # Start with NaN so ffill carries the correct capital across idle periods
+    equity = pd.Series(np.nan, index=price_series.index, dtype=float)
+    equity.iloc[0] = initial_capital  # seed the first day
 
     if trades.empty:
-        return equity
+        return equity.ffill()
 
     capital = initial_capital
     for _, t in trades.iterrows():
@@ -95,8 +101,8 @@ def _build_equity_curve(
         equity[mask] = capital * growth
         capital = capital * (1 + t["return_pct"] / 100)
 
-    equity = equity.ffill()
-    return equity
+    # ffill fills idle periods with the last known equity value (not initial_capital)
+    return equity.ffill()
 
 
 def _compute_metrics(

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Explorer — Trading Terminal{% endblock %}
+{% block pretitle %}Charts & Indicators{% endblock %}
+{% block page_title %}Stock Explorer{% endblock %}
+
+{% block head %}
+<style>
+  .explorer-layout { display: grid; grid-template-columns: 1fr 240px; gap: 16px; }
+  @media (max-width: 992px) { .explorer-layout { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Toolbar ────────────────────────────────────────────────────────────── -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <div class="row align-items-center g-2">
+
+      <!-- Stock selector -->
+      <div class="col-auto" style="min-width:220px">
+        <select id="stock-selector" class="form-select form-select-sm">
+          {% for s in stock_list %}
+          <option value="{{ s.symbol }}.NS"
+            {% if loop.first %}selected{% endif %}>
+            {{ s.symbol }} — {{ s.company_name[:30] }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Period buttons -->
+      <div class="col-auto">
+        <div class="btn-group btn-group-sm">
+          {% for p in ['1M','3M','6M','YTD','1Y','3Y','5Y','Max'] %}
+          <button class="btn btn-outline-secondary period-btn {% if p == '1Y' %}active{% endif %}"
+                  data-period="{{ p }}">{{ p }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Chart type -->
+      <div class="col-auto">
+        <select id="chart-type" class="form-select form-select-sm" style="width:140px">
+          <option value="candlestick">Candlestick</option>
+          <option value="line">Line</option>
+          <option value="heikin_ashi">Heikin-Ashi</option>
+        </select>
+      </div>
+
+      <!-- Aggregation -->
+      <div class="col-auto">
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-outline-secondary agg-btn active" data-agg="D">D</button>
+          <button class="btn btn-outline-secondary agg-btn" data-agg="W">W</button>
+          <button class="btn btn-outline-secondary agg-btn" data-agg="M">M</button>
+        </div>
+      </div>
+
+      <!-- Compare -->
+      <div class="col-auto">
+        <select id="compare-sym" class="form-select form-select-sm" style="width:170px">
+          <option value="">Compare with…</option>
+          <option value="^NSEI">Nifty 50</option>
+          {% for s in stock_list[:50] %}
+          <option value="{{ s.symbol }}.NS">{{ s.symbol }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Scale + Export -->
+      <div class="col-auto ms-auto">
+        <button id="scale-toggle" class="btn btn-sm btn-outline-secondary" title="Toggle log scale">
+          <i class="ti ti-chart-line"></i>
+        </button>
+        <button id="export-chart" class="btn btn-sm btn-outline-secondary ms-1" title="Export PNG">
+          <i class="ti ti-download"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Indicator toggles -->
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      <span class="text-muted small me-1" style="line-height:24px">Indicators:</span>
+      <span class="indicator-toggle toggle-ema20 on" data-indicator="ema20">EMA 20</span>
+      <span class="indicator-toggle toggle-ema50 on" data-indicator="ema50">EMA 50</span>
+      <span class="indicator-toggle toggle-ema200 on" data-indicator="ema200">EMA 200</span>
+      <span class="indicator-toggle toggle-bb" data-indicator="bb">Bollinger</span>
+      <span class="indicator-toggle toggle-vol on" data-indicator="vol">Volume</span>
+      <span class="indicator-toggle toggle-rsi on" data-indicator="rsi">RSI</span>
+      <span class="indicator-toggle toggle-macd" data-indicator="macd">MACD</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main layout: chart + sidebar ──────────────────────────────────────── -->
+<div class="explorer-layout">
+
+  <!-- Chart -->
+  <div>
+    <div class="card">
+      <div class="card-body p-2" style="position:relative">
+        <div id="chart-loading" class="text-center text-muted py-3" style="display:none">
+          <div class="spinner-border spinner-border-sm me-2"></div> Loading chart…
+        </div>
+        <div id="main-chart" style="min-height:450px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar: stock summary + signal setup -->
+  <div>
+    <div class="card mb-3">
+      <div class="card-header">Stock Summary</div>
+      <div class="card-body" id="stock-summary">
+        <div class="text-muted text-center py-4 small">Select a stock…</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Quick Signals</div>
+      <div class="card-body p-0">
+        <div id="signals-mini"
+             hx-get="/htmx/signals-table?signal=BUY"
+             hx-trigger="load"
+             hx-swap="innerHTML">
+          <div class="text-center py-3"><div class="spinner-border spinner-border-sm"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Pre-select stock from URL param if provided
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const sym = params.get("sym");
+  if (sym) {
+    const sel = document.getElementById("stock-selector");
+    if (sel) {
+      for (let opt of sel.options) {
+        if (opt.value === sym || opt.value === sym + ".NS") {
+          sel.value = opt.value;
+          break;
+        }
+      }
+    }
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,282 @@
+/* Trading Terminal — custom overrides for Tabler dark theme */
+
+:root {
+  --brand:         #1DB954;
+  --brand-rgb:     29, 185, 84;
+  --sell:          #FF4B4B;
+  --sell-rgb:      255, 75, 75;
+  --hold:          #FFA500;
+  --hold-rgb:      255, 165, 0;
+  --bg-deep:       #0a0d14;
+  --bg-card:       #111520;
+  --bg-card2:      #181d2a;
+  --border:        rgba(255,255,255,0.07);
+  --text-muted:    #8b93a7;
+}
+
+/* ── Body & Page ─────────────────────────────────────────────────────────── */
+body {
+  background: var(--bg-deep) !important;
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.875rem;
+}
+
+.page-wrapper { background: var(--bg-deep); }
+
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
+.navbar-vertical {
+  background: var(--bg-card) !important;
+  border-right: 1px solid var(--border) !important;
+  width: 220px !important;
+}
+.navbar-brand {
+  color: var(--brand) !important;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.navbar-brand-image { width: 28px; height: 28px; }
+.nav-link {
+  color: var(--text-muted) !important;
+  border-radius: 6px !important;
+  margin: 1px 8px !important;
+  padding: 7px 10px !important;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-link:hover,
+.nav-link.active {
+  color: #fff !important;
+  background: rgba(var(--brand-rgb), 0.12) !important;
+}
+.nav-link.active { color: var(--brand) !important; }
+.nav-link-icon { width: 18px; margin-right: 8px; opacity: 0.7; }
+.nav-link.active .nav-link-icon { opacity: 1; color: var(--brand); }
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+}
+.card-header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding: 12px 16px !important;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ── KPI metric cards ────────────────────────────────────────────────────── */
+.kpi-card {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  border-top: 3px solid var(--c, var(--brand));
+  transition: transform 0.15s;
+}
+.kpi-card:hover { transform: translateY(-1px); }
+.kpi-card .kpi-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.kpi-card .kpi-value {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--c, var(--brand));
+  line-height: 1;
+}
+.kpi-card .kpi-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── Signal badges ───────────────────────────────────────────────────────── */
+.sig-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.sig-buy  { background: rgba(var(--brand-rgb), 0.15); color: var(--brand); }
+.sig-sell { background: rgba(var(--sell-rgb),  0.15); color: var(--sell); }
+.sig-hold { background: rgba(var(--hold-rgb),  0.15); color: var(--hold); }
+
+/* ── Tables ──────────────────────────────────────────────────────────────── */
+.table {
+  color: #ccd1e0 !important;
+  font-size: 0.82rem;
+}
+.table th {
+  background: transparent !important;
+  border-color: var(--border) !important;
+  color: var(--text-muted) !important;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 8px 12px !important;
+}
+.table td { border-color: var(--border) !important; padding: 7px 12px !important; }
+.table-hover tbody tr:hover { background: rgba(255,255,255,0.03) !important; }
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: rgba(255,255,255,0.015) !important;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.btn-brand {
+  background: var(--brand);
+  color: #000;
+  border: none;
+  font-weight: 600;
+}
+.btn-brand:hover { background: #17a348; color: #000; }
+.btn-outline-brand {
+  border: 1px solid var(--brand);
+  color: var(--brand);
+  background: transparent;
+}
+.btn-outline-brand:hover,
+.btn-outline-brand.active {
+  background: var(--brand);
+  color: #000;
+}
+.btn-outline-secondary {
+  border-color: var(--border) !important;
+  color: var(--text-muted) !important;
+}
+.btn-outline-secondary:hover,
+.btn-outline-secondary.active {
+  background: rgba(255,255,255,0.06) !important;
+  color: #fff !important;
+}
+
+/* ── Period selector ─────────────────────────────────────────────────────── */
+.period-btn { min-width: 40px; font-size: 0.75rem; padding: 3px 8px; }
+.period-btn.active {
+  background: var(--brand) !important;
+  color: #000 !important;
+  border-color: var(--brand) !important;
+}
+
+/* ── Indicator toggles ───────────────────────────────────────────────────── */
+.indicator-toggle {
+  font-size: 0.72rem;
+  padding: 2px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.indicator-toggle.on  { font-weight: 600; }
+.toggle-ema20  { border: 1px solid #FFA500; color: #FFA500; }
+.toggle-ema50  { border: 1px solid #4FC3F7; color: #4FC3F7; }
+.toggle-ema200 { border: 1px solid #CE93D8; color: #CE93D8; }
+.toggle-bb     { border: 1px solid #888; color: #888; }
+.toggle-vol    { border: 1px solid #4FC3F7; color: #4FC3F7; }
+.toggle-rsi    { border: 1px solid #FFA500; color: #FFA500; }
+.toggle-macd   { border: 1px solid #CE93D8; color: #CE93D8; }
+.indicator-toggle.on.toggle-ema20  { background: rgba(255,165,0,0.15); }
+.indicator-toggle.on.toggle-ema50  { background: rgba(79,195,247,0.15); }
+.indicator-toggle.on.toggle-ema200 { background: rgba(206,147,216,0.15); }
+.indicator-toggle.on.toggle-vol    { background: rgba(79,195,247,0.15); }
+.indicator-toggle.on.toggle-rsi    { background: rgba(255,165,0,0.15); }
+.indicator-toggle.on.toggle-macd   { background: rgba(206,147,216,0.15); }
+
+/* ── Stat rows in stock detail ───────────────────────────────────────────── */
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-label { color: var(--text-muted); }
+.stat-value { font-weight: 600; color: #dde; }
+
+/* ── Progress bar for confidence ─────────────────────────────────────────── */
+.conf-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(var(--brand-rgb), 0.15);
+  overflow: hidden;
+  margin-top: 2px;
+}
+.conf-fill { height: 100%; background: var(--brand); border-radius: 2px; }
+
+/* ── Screener preset buttons ─────────────────────────────────────────────── */
+.preset-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-card2);
+  color: #ccd1e0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+  width: 100%;
+}
+.preset-btn:hover { border-color: var(--brand); color: var(--brand); }
+.preset-btn.active {
+  border-color: var(--brand) !important;
+  background: rgba(var(--brand-rgb), 0.1) !important;
+  color: var(--brand) !important;
+}
+
+/* ── HTMX loading indicator ──────────────────────────────────────────────── */
+.htmx-indicator { display: none; }
+.htmx-request .htmx-indicator { display: block; }
+.htmx-request.htmx-indicator  { display: block; }
+
+/* ── Trade setup panel ───────────────────────────────────────────────────── */
+.trade-panel {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.trade-level { display: flex; justify-content: space-between; align-items: center;
+               padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+.trade-level:last-child { border-bottom: none; }
+
+/* ── Chart container ─────────────────────────────────────────────────────── */
+.chart-container { background: transparent; border-radius: 8px; min-height: 300px; }
+
+/* ── Strategy lab param inputs ───────────────────────────────────────────── */
+.form-control, .form-select {
+  background: var(--bg-card2) !important;
+  border-color: var(--border) !important;
+  color: #ccd1e0 !important;
+  font-size: 0.82rem;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 2px rgba(var(--brand-rgb), 0.2) !important;
+}
+.form-label { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;
+               letter-spacing: .05em; }
+
+/* ── Page header ─────────────────────────────────────────────────────────── */
+.page-header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 12px 24px; }
+.page-pretitle { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; }
+.page-title { font-size: 1.2rem; font-weight: 700; color: #e8eaf2; margin: 0; }
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: #2a3044; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a4059; }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .navbar-vertical { width: 100% !important; position: relative; }
+  .kpi-card .kpi-value { font-size: 1.3rem; }
+}

@@ -1,0 +1,76 @@
+{% if not rows %}
+<div class="card">
+  <div class="card-body text-center text-muted py-4">
+    No stocks matched the filter criteria.
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>{{ rows|length }} stocks matched</span>
+    <div class="text-muted small">Sorted by selected column</div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-sm table-striped mb-0">
+        <thead>
+          <tr>
+            <th>Symbol</th><th>Company</th><th>Sector</th>
+            <th>Price ₹</th><th>RSI</th><th>Vol×</th>
+            <th>EMA20</th><th>EMA50</th><th>EMA200</th>
+            <th>Signal</th><th>Score</th><th>Conf%</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>
+              <a href="/stocks?sym={{ r.yf_symbol }}" class="fw-semibold text-white text-decoration-none">
+                {{ r.symbol }}
+              </a>
+            </td>
+            <td class="small text-muted">{{ r.company[:22] if r.company else '-' }}</td>
+            <td class="small text-muted">{{ r.sector[:18] if r.sector else '-' }}</td>
+            <td class="fw-semibold">{{ "%.2f"|format(r.close) }}</td>
+            <td>
+              <span class="{% if r.rsi_14 < 35 %}text-success{% elif r.rsi_14 > 70 %}text-danger{% endif %}">
+                {{ "%.1f"|format(r.rsi_14) }}
+              </span>
+            </td>
+            <td class="{% if r.vol_ratio > 1.5 %}text-success{% endif %}">{{ "%.2f"|format(r.vol_ratio) }}</td>
+            <td class="small">{{ "%.0f"|format(r.ema_20) }}</td>
+            <td class="small">{{ "%.0f"|format(r.ema_50) }}</td>
+            <td class="small">{{ "%.0f"|format(r.ema_200) }}</td>
+            <td>
+              {% if r.get('signal') and r.signal != '-' %}
+              <span class="sig-badge sig-{{ r.signal|lower }}">{{ r.signal }}</span>
+              {% else %}<span class="text-muted">—</span>{% endif %}
+            </td>
+            <td>
+              {% if r.get('score') %}
+              <span class="{% if r.score > 0 %}text-success{% elif r.score < 0 %}text-danger{% endif %} fw-bold">
+                {{ r.score }}
+              </span>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if r.get('confidence') %}
+              <div class="small">{{ r.confidence }}%</div>
+              <div class="conf-bar" style="width:50px">
+                <div class="conf-fill" style="width:{{ r.confidence }}%"></div>
+              </div>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              <button class="btn btn-sm btn-ghost-secondary py-0 px-1"
+                      data-wl="{{ r.symbol }}" data-company="{{ r.company or '' }}"
+                      title="Watchlist">☆</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Command Center — Trading Terminal{% endblock %}
+{% block pretitle %}NSE Research Platform{% endblock %}
+{% block page_title %}Command Center{% endblock %}
+
+{% block header_actions %}
+<span class="badge bg-dark border text-muted small">
+  <i class="ti ti-clock me-1"></i>Data: {{ data_date }}
+</span>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── KPI Row ─────────────────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+
+  <div class="col-6 col-lg">
+    <div class="kpi-card" style="--c:#1DB954">
+      <div class="kpi-label">Nifty 50</div>
+      <div class="kpi-value">₹{{ nifty_close }}</div>
+      <div class="kpi-sub {{ nifty_chg_class }}">{{ nifty_chg }} today</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg">
+    <div class="kpi-card" style="--c:#1DB954">
+      <div class="kpi-label">BUY Signals</div>
+      <div class="kpi-value">{{ n_buy }}</div>
+      <div class="kpi-sub">stocks with edge</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg">
+    <div class="kpi-card" style="--c:#FF4B4B">
+      <div class="kpi-label">SELL / Avoid</div>
+      <div class="kpi-value">{{ n_sell }}</div>
+      <div class="kpi-sub">negative signals</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg">
+    <div class="kpi-card" style="--c:#FFA500">
+      <div class="kpi-label">HOLD</div>
+      <div class="kpi-value">{{ n_hold }}</div>
+      <div class="kpi-sub">no clear edge</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg">
+    <div class="kpi-card {% if breadth > 50 %}{% set c='#1DB954' %}{% else %}{% set c='#FF4B4B' %}{% endif %}"
+         style="--c:{{ '#1DB954' if breadth > 50 else '#FF4B4B' }}">
+      <div class="kpi-label">Market Breadth</div>
+      <div class="kpi-value">{{ breadth }}%</div>
+      <div class="kpi-sub">above EMA 200</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Nifty chart + Signal donut ─────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header">Nifty 50 — 1 Year</div>
+      <div class="card-body p-2">
+        <div id="nifty-chart" class="chart-container" style="min-height:300px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">Signal Distribution</div>
+      <div class="card-body p-2 d-flex align-items-center justify-content-center">
+        <div id="donut-chart" style="width:100%;min-height:280px"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Sector Treemap ──────────────────────────────────────────────────────── -->
+{% if sector_data %}
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">Sector Heatmap <span class="text-muted fw-normal">(avg signal score)</span></div>
+      <div class="card-body p-2">
+        <div id="treemap-chart" class="chart-container" style="min-height:380px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Top BUY + SELL tables ──────────────────────────────────────────────── -->
+<div class="row g-3">
+
+  <!-- BUY table -->
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>🟢 Top BUY Candidates</span>
+        <a href="/screener" class="btn btn-sm btn-outline-brand">Full Screener →</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-sm mb-0">
+            <thead>
+              <tr>
+                <th>Symbol</th><th>Sector</th><th>Price ₹</th>
+                <th>Score</th><th>Conf%</th><th>Entry ₹</th>
+                <th>SL ₹</th><th>Target ₹</th><th>R:R</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in top_buys %}
+              <tr>
+                <td>
+                  <a href="/stocks?sym={{ r.symbol }}" class="fw-semibold text-white text-decoration-none">{{ r.symbol }}</a>
+                  <div class="text-muted small">{{ r.company[:20] if r.company else '' }}</div>
+                </td>
+                <td class="text-muted small">{{ r.sector[:18] if r.sector else '-' }}</td>
+                <td class="fw-semibold">{{ "%.2f"|format(r.close) }}</td>
+                <td><span class="text-success fw-bold">{{ r.score }}</span></td>
+                <td>
+                  <div>{{ r.confidence }}%</div>
+                  <div class="conf-bar" style="width:60px">
+                    <div class="conf-fill" style="width:{{ r.confidence }}%"></div>
+                  </div>
+                </td>
+                <td>{{ "%.2f"|format(r.entry) }}</td>
+                <td class="text-danger">{{ "%.2f"|format(r.stop_loss) }}</td>
+                <td class="text-success">{{ "%.2f"|format(r.target) }}</td>
+                <td class="text-warning">{{ "%.1f"|format(r.rr_ratio) }}</td>
+                <td>
+                  <button class="btn btn-sm btn-ghost-secondary py-0"
+                          data-wl="{{ r.symbol }}" data-company="{{ r.company }}"
+                          title="Add to watchlist">☆</button>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="10" class="text-center text-muted py-4">No signals loaded</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SELL table -->
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">🔴 Stocks to Avoid</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-sm mb-0">
+            <thead>
+              <tr><th>Symbol</th><th>Sector</th><th>Price ₹</th><th>Score</th><th>RSI</th></tr>
+            </thead>
+            <tbody>
+              {% for r in top_sells %}
+              <tr>
+                <td>
+                  <a href="/stocks?sym={{ r.symbol }}" class="fw-semibold text-white text-decoration-none">{{ r.symbol }}</a>
+                  <div class="text-muted small">{{ r.company[:20] if r.company else '' }}</div>
+                </td>
+                <td class="text-muted small">{{ r.sector[:18] if r.sector else '-' }}</td>
+                <td>{{ "%.2f"|format(r.close) }}</td>
+                <td><span class="text-danger fw-bold">{{ r.score }}</span></td>
+                <td>{{ r.rsi_14 }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No sell signals</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Embed chart JSON for JS rendering -->
+<script type="application/json" id="nifty-chart-json">{{ nifty_chart_json | safe }}</script>
+<script type="application/json" id="donut-chart-json">{{ donut_json | safe }}</script>
+<script type="application/json" id="treemap-chart-json">{{ treemap_json | safe }}</script>
+
+{% endblock %}

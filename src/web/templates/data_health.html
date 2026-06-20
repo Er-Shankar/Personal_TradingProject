@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Data Health{% endblock %}
+{% block pretitle %}Data Pipeline{% endblock %}
+{% block page_title %}Data Health{% endblock %}
+
+{% block content %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:#1DB954">
+      <div class="kpi-label">Stocks OK</div>
+      <div class="kpi-value">{{ ok }}</div>
+      <div class="kpi-sub">of {{ total }} in universe</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:{{ '#FF4B4B' if missing > 0 else '#1DB954' }}">
+      <div class="kpi-label">Missing / Failed</div>
+      <div class="kpi-value">{{ missing }}</div>
+      <div class="kpi-sub">need re-download</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:#4FC3F7">
+      <div class="kpi-label">Last Market Date</div>
+      <div class="kpi-value" style="font-size:1.1rem">{{ last_date }}</div>
+      <div class="kpi-sub">latest data point</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:#CE93D8">
+      <div class="kpi-label">Signal Date</div>
+      <div class="kpi-value" style="font-size:1.1rem">{{ signal_date }}</div>
+      <div class="kpi-sub">last generated</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Download Status</div>
+  <div class="card-body p-0">
+    <div class="table-responsive" style="max-height:600px;overflow-y:auto">
+      <table class="table table-sm table-hover mb-0">
+        <thead style="position:sticky;top:0;background:var(--bg-card)">
+          <tr>
+            <th>Symbol</th><th>Rows</th><th>Last Date</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if status_df is not none %}
+          {% for _, row in status_df.iterrows() %}
+          <tr>
+            <td class="fw-semibold small">{{ row.get('symbol', '—') }}</td>
+            <td class="small">{{ row.get('rows', 0) }}</td>
+            <td class="small text-muted">{{ row.get('last_date', '—') }}</td>
+            <td>
+              {% if row.get('rows', 0) > 0 %}
+              <span class="badge bg-success-lt text-success">OK</span>
+              {% else %}
+              <span class="badge bg-danger-lt text-danger">Missing</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

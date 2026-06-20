@@ -34,3 +34,4 @@ logs/
 
 # Streamlit cache
 .streamlit/cache/
+data/terminal.db

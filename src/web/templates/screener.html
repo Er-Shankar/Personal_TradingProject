@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Opportunity Scanner — Trading Terminal{% endblock %}
+{% block pretitle %}Technical Screening{% endblock %}
+{% block page_title %}Opportunity Scanner{% endblock %}
+
+{% block content %}
+
+<div class="row g-3">
+
+  <!-- ── Left: filters ─────────────────────────────────────────────────────── -->
+  <div class="col-lg-3">
+
+    <form id="screener-form"
+          hx-post="/htmx/screener"
+          hx-target="#screener-results"
+          hx-indicator="#screen-loading"
+          hx-swap="innerHTML">
+
+      <!-- Presets -->
+      <div class="card mb-3">
+        <div class="card-header">Strategy Presets</div>
+        <div class="card-body p-2">
+          <input type="hidden" name="preset" id="preset-input" value="">
+          {% for p in presets %}
+          <button type="button"
+                  class="preset-btn mb-1"
+                  onclick="selectPreset('{{ p.key }}', this)"
+                  title="{{ p.desc }}">
+            {{ p.key.replace('_',' ').title() }}
+          </button>
+          {% endfor %}
+          <button type="button" class="preset-btn mt-2"
+                  onclick="selectPreset('', this)"
+                  style="border-color:var(--brand);color:var(--brand)">
+            ＋ Custom Filter
+          </button>
+        </div>
+      </div>
+
+      <!-- Universe -->
+      <div class="card mb-3">
+        <div class="card-header">Universe</div>
+        <div class="card-body">
+          <div class="d-flex gap-2">
+            <label class="form-check">
+              <input class="form-check-input" type="radio" name="index" value="nifty50" checked>
+              <span class="form-check-label text-muted">Nifty 50</span>
+            </label>
+            <label class="form-check">
+              <input class="form-check-input" type="radio" name="index" value="nifty500">
+              <span class="form-check-label text-muted">Nifty 500</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom filters (shown when preset cleared) -->
+      <div class="card mb-3" id="custom-filters" style="display:none">
+        <div class="card-header">Custom Filters</div>
+        <div class="card-body">
+
+          <label class="form-label">RSI Range</label>
+          <div class="row g-1 mb-2">
+            <div class="col">
+              <input type="number" class="form-control form-control-sm" name="min_rsi"
+                     placeholder="Min" min="0" max="100" value="0">
+            </div>
+            <div class="col-auto text-muted py-1">–</div>
+            <div class="col">
+              <input type="number" class="form-control form-control-sm" name="max_rsi"
+                     placeholder="Max" min="0" max="100" value="100">
+            </div>
+          </div>
+
+          <label class="form-label">Price Range (₹)</label>
+          <div class="row g-1 mb-2">
+            <div class="col">
+              <input type="number" class="form-control form-control-sm" name="min_price"
+                     placeholder="Min" value="0">
+            </div>
+            <div class="col-auto text-muted py-1">–</div>
+            <div class="col">
+              <input type="number" class="form-control form-control-sm" name="max_price"
+                     placeholder="Max" value="99999">
+            </div>
+          </div>
+
+          <label class="form-label">Min Volume Ratio</label>
+          <input type="number" class="form-control form-control-sm mb-2" name="min_vol"
+                 placeholder="e.g. 1.5" step="0.1" value="0">
+
+        </div>
+      </div>
+
+      <!-- Sort -->
+      <div class="card mb-3">
+        <div class="card-header">Sort By</div>
+        <div class="card-body">
+          <select class="form-select form-select-sm" name="sort">
+            <option value="rsi_14">RSI ↑</option>
+            <option value="vol_ratio">Volume Ratio ↓</option>
+            <option value="close">Price ↑</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-brand w-100">
+        <span id="screen-loading" class="htmx-indicator spinner-border spinner-border-sm me-1"></span>
+        ▶ Run Screen
+      </button>
+
+    </form>
+
+  </div>
+
+  <!-- ── Right: results ────────────────────────────────────────────────────── -->
+  <div class="col-lg-9">
+    <div id="screener-results">
+      <div class="card">
+        <div class="card-body text-center text-muted py-5">
+          <i class="ti ti-filter" style="font-size:2.5rem;opacity:.3"></i>
+          <div class="mt-2">Choose a preset or set filters, then click Run Screen</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function selectPreset(key, btn) {
+  document.getElementById("preset-input").value = key;
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  // Show/hide custom filters
+  document.getElementById("custom-filters").style.display = key ? "none" : "block";
+  // Auto-submit
+  htmx.trigger("#screener-form", "submit");
+}
+</script>
+{% endblock %}

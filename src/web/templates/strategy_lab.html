@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Strategy Lab — Trading Terminal{% endblock %}
+{% block pretitle %}Backtesting{% endblock %}
+{% block page_title %}Strategy Lab{% endblock %}
+
+{% block content %}
+
+<div class="row g-3">
+
+  <!-- ── Left: controls ────────────────────────────────────────────────────── -->
+  <div class="col-lg-3">
+    <form id="bt-form"
+          hx-post="/htmx/backtest"
+          hx-target="#bt-results"
+          hx-indicator="#bt-loading"
+          hx-swap="innerHTML">
+
+      <div class="card mb-3">
+        <div class="card-header">Configuration</div>
+        <div class="card-body">
+
+          <div class="mb-3">
+            <label class="form-label">Stock</label>
+            <select class="form-select form-select-sm" name="sym">
+              {% for s in stock_list %}
+              <option value="{{ s.symbol }}.NS">{{ s.symbol }} — {{ s.company_name[:25] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Strategy</label>
+            {% for strat in strategies %}
+            <div class="mb-1">
+              <label class="form-check">
+                <input class="form-check-input" type="radio" name="strategy"
+                       value="{{ strat.key }}" {% if loop.first %}checked{% endif %}
+                       onchange="showParams('{{ strat.key }}')">
+                <span class="form-check-label">
+                  <strong>{{ strat.label }}</strong>
+                  <div class="text-muted small">{{ strat.desc }}</div>
+                </span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-control form-control-sm" name="start_date" value="2015-01-01">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Capital ₹</label>
+            <input type="number" class="form-control form-control-sm" name="capital"
+                   value="100000" step="10000" min="10000">
+          </div>
+
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-brand w-100">
+        <span id="bt-loading" class="htmx-indicator spinner-border spinner-border-sm me-1"></span>
+        ▶ Run Backtest
+      </button>
+
+    </form>
+
+    <!-- Disclaimer -->
+    <div class="card mt-3">
+      <div class="card-body text-muted small">
+        <i class="ti ti-alert-circle me-1"></i>
+        <strong>Research note:</strong> Results use today's Nifty constituents (survivorship bias).
+        Out-of-sample validation is not yet implemented. Do not trade on these results alone.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right: results ────────────────────────────────────────────────────── -->
+  <div class="col-lg-9">
+    <div id="bt-results">
+      <div class="card">
+        <div class="card-body text-center text-muted py-5">
+          <i class="ti ti-test-pipe" style="font-size:2.5rem;opacity:.3"></i>
+          <div class="mt-2">Configure a backtest and click Run</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

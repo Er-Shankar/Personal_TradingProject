@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Trading Terminal{% endblock %}</title>
+
+  <!-- Tabler CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css">
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.7.0/tabler-icons.min.css">
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- App CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="antialiased">
+
+<div class="page">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────────── -->
+  <aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+    <div class="container-fluid">
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#sidebar-menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <a href="/" class="navbar-brand">
+        <span class="me-2" style="font-size:1.4rem">📈</span>
+        Trading Terminal
+      </a>
+
+      <div class="collapse navbar-collapse" id="sidebar-menu">
+        <ul class="navbar-nav pt-lg-3">
+
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">
+              <span class="nav-link-icon"><i class="ti ti-layout-dashboard"></i></span>
+              <span class="nav-link-title">Command Center</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link {% if '/stocks' in request.path %}active{% endif %}" href="/stocks">
+              <span class="nav-link-icon"><i class="ti ti-chart-candle"></i></span>
+              <span class="nav-link-title">Stock Explorer</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link {% if '/screener' in request.path %}active{% endif %}" href="/screener">
+              <span class="nav-link-icon"><i class="ti ti-filter"></i></span>
+              <span class="nav-link-title">Opportunity Scanner</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link {% if '/strategy-lab' in request.path %}active{% endif %}" href="/strategy-lab">
+              <span class="nav-link-icon"><i class="ti ti-test-pipe"></i></span>
+              <span class="nav-link-title">Strategy Lab</span>
+            </a>
+          </li>
+
+          <li class="nav-item mt-2">
+            <div class="nav-link-title text-muted px-2" style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase">Research</div>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link {% if '/portfolio' in request.path %}active{% endif %}" href="/portfolio">
+              <span class="nav-link-icon"><i class="ti ti-briefcase"></i></span>
+              <span class="nav-link-title">Portfolio & Risk</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link {% if '/journal' in request.path %}active{% endif %}" href="/journal">
+              <span class="nav-link-icon"><i class="ti ti-notebook"></i></span>
+              <span class="nav-link-title">Trading Journal</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link {% if '/data-health' in request.path %}active{% endif %}" href="/data-health">
+              <span class="nav-link-icon"><i class="ti ti-heartbeat"></i></span>
+              <span class="nav-link-title">Data Health</span>
+            </a>
+          </li>
+
+        </ul>
+
+        <!-- Sidebar footer -->
+        <div class="mt-auto px-3 pb-3 text-muted" style="font-size:.7rem;line-height:1.6">
+          <div>NSE data via yfinance</div>
+          <div>Not financial advice</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main content ──────────────────────────────────────────────────────── -->
+  <div class="page-wrapper">
+
+    <!-- Page header -->
+    <div class="page-header d-print-none">
+      <div class="container-xl">
+        <div class="row align-items-center">
+          <div class="col">
+            <div class="page-pretitle">{% block pretitle %}{% endblock %}</div>
+            <h2 class="page-title">{% block page_title %}{% endblock %}</h2>
+          </div>
+          <div class="col-auto ms-auto">
+            {% block header_actions %}{% endblock %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page body -->
+    <div class="page-body">
+      <div class="container-xl">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+
+  </div><!-- /page-wrapper -->
+</div><!-- /page -->
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

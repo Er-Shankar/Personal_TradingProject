@@ -1,0 +1,144 @@
+{% if metrics.get('error') %}
+<div class="card">
+  <div class="card-body">
+    <div class="alert alert-danger mb-0">{{ metrics.error }}</div>
+  </div>
+</div>
+{% else %}
+
+<!-- ── Metrics KPIs ─────────────────────────────────────────────────────── -->
+<div class="row g-3 mb-3">
+
+  {% set strat_cagr = metrics.get('cagr', 0)|float %}
+  {% set bh_cagr    = bh.get('cagr', 0)|float %}
+  {% set alpha      = strat_cagr - bh_cagr %}
+  {% set alpha_class = 'text-success' if alpha >= 0 else 'text-danger' %}
+
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:{{ '#1DB954' if strat_cagr > bh_cagr else '#FF4B4B' }}">
+      <div class="kpi-label">Strategy CAGR</div>
+      <div class="kpi-value">{{ "%.1f"|format(strat_cagr) }}%</div>
+      <div class="kpi-sub {{ alpha_class }}">Alpha {{ "%+.1f"|format(alpha) }}%</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:#888">
+      <div class="kpi-label">Buy & Hold CAGR</div>
+      <div class="kpi-value">{{ "%.1f"|format(bh_cagr) }}%</div>
+      <div class="kpi-sub">benchmark</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:#4FC3F7">
+      <div class="kpi-label">Sharpe Ratio</div>
+      <div class="kpi-value">{{ "%.2f"|format(metrics.get('sharpe', 0)|float) }}</div>
+      <div class="kpi-sub">risk-adjusted</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card" style="--c:#FF4B4B">
+      <div class="kpi-label">Max Drawdown</div>
+      <div class="kpi-value">{{ "%.1f"|format(metrics.get('max_drawdown', 0)|float) }}%</div>
+      <div class="kpi-sub">worst trough</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Secondary metrics ────────────────────────────────────────────────── -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="card p-3">
+      <div class="text-muted small">Win Rate</div>
+      <div class="fw-bold fs-5">{{ metrics.get('win_rate', 0) }}%</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card p-3">
+      <div class="text-muted small">Total Trades</div>
+      <div class="fw-bold fs-5">{{ metrics.get('total_trades', 0) }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card p-3">
+      <div class="text-muted small">Profit Factor</div>
+      <div class="fw-bold fs-5">{{ "%.2f"|format(metrics.get('profit_factor', 0)|float) }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card p-3">
+      <div class="text-muted small">Avg Days Held</div>
+      <div class="fw-bold fs-5">{{ metrics.get('avg_days_held', 0) }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Charts ──────────────────────────────────────────────────────────── -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Equity Curve</div>
+      <div class="card-body p-1">
+        <div id="eq-chart" style="min-height:340px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">Drawdown</div>
+      <div class="card-body p-1">
+        <div id="dd-chart" style="min-height:170px"></div>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header">Monthly Returns Heatmap</div>
+      <div class="card-body p-1">
+        <div id="mh-chart" style="min-height:140px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Trade list ──────────────────────────────────────────────────────── -->
+{% if trades %}
+<div class="card">
+  <div class="card-header">Recent Trades (last {{ trades|length }})</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Entry Date</th><th>Exit Date</th>
+            <th>Entry ₹</th><th>Exit ₹</th>
+            <th>Return %</th><th>Days</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in trades %}
+          <tr>
+            <td>{{ t.entry_date }}</td>
+            <td>{{ t.exit_date }}</td>
+            <td>{{ "%.2f"|format(t.entry_price) }}</td>
+            <td>{{ "%.2f"|format(t.exit_price) }}</td>
+            <td class="{% if t.return_pct > 0 %}text-success{% else %}text-danger{% endif %} fw-bold">
+              {{ "%+.2f"|format(t.return_pct) }}%
+            </td>
+            <td>{{ t.days_held }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Embed chart JSON for JS to render -->
+<script type="application/json" id="eq-chart-json">{{ eq_chart | safe }}</script>
+<script type="application/json" id="dd-chart-json">{{ dd_chart | safe }}</script>
+<script type="application/json" id="mh-chart-json">{{ mh_chart | safe }}</script>
+
+{% endif %}
