@@ -34,10 +34,11 @@ Goal: data → indicators → backtests → daily signals → live dashboard.
 | Breakout | `src/backtest/strategies/breakout.py` | Done |
 | Momentum | `src/backtest/strategies/momentum.py` | Done — portfolio-level, monthly rebalance |
 | Strategy runner | `src/backtest/runner.py` | Done — single stock + universe sweep |
+| Signal generator | `src/signals/generator.py` | Done — BUY/SELL/HOLD + entry/SL/target |
+| Daily signal script | `scripts/generate_signals.py` | Done — writes data/signals/latest.csv |
 
 ### What is not yet built
 
-- `src/signals/generator.py` — daily entry/exit/SL signal generator
 - `src/dashboard/app.py` — Streamlit dashboard
 
 ---
@@ -83,6 +84,24 @@ All functions take a DataFrame with `[date, open, high, low, close, volume]` and
 | `add_all_indicators()` | All of the above |
 
 ---
+
+## Signals (src/signals/generator.py)
+
+```python
+from src.signals.generator import generate_all_signals, load_latest_signals, save_signals
+
+df = generate_all_signals("nifty500")   # ~4 seconds for 502 stocks
+save_signals(df)                         # writes data/signals/latest.csv
+df = load_latest_signals()               # load saved signals
+```
+
+**Signal columns:** symbol, close, signal (BUY/SELL/HOLD), score (-100→+100), confidence (%), entry, stop_loss, target, rr_ratio, rsi_14, ema_trend, macd_trend, bb_pct, vol_ratio, 52w_pct, atr_14, reasons
+
+**Score thresholds:** ≥40 = BUY, ≤-40 = SELL, else HOLD
+
+**SL/Target formula:** stop_loss = entry - 2×ATR14, target = entry + 3×ATR14 (R:R always 1.5)
+
+**Validated output (2026-06-20):** 116 BUY, 29 SELL, 333 HOLD across 478 stocks
 
 ## Backtesting (src/backtest/)
 

@@ -1,4 +1,4 @@
-name: Daily Data Refresh
+name: Daily Data Refresh & Signals
 
 on:
   schedule:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:   # allow manual trigger from GitHub UI
 
 permissions:
-  contents: write      # needed so the bot can commit + push updated parquet files
+  contents: write      # needed so the bot can commit + push updated data
 
 jobs:
   refresh:
@@ -24,16 +24,19 @@ jobs:
           python-version: '3.11'
           cache: pip
 
-      - name: Install data pipeline dependencies
-        run: pip install yfinance pandas pyarrow requests tqdm
+      - name: Install dependencies
+        run: pip install yfinance pandas pyarrow requests tqdm numpy
 
-      - name: Run daily refresh
+      - name: Refresh market data
         run: python scripts/daily_refresh.py
 
-      - name: Commit updated data
+      - name: Generate today's signals
+        run: python scripts/generate_signals.py
+
+      - name: Commit updated data and signals
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/raw/*.parquet data/universe/*.csv
-          git diff --cached --quiet || git commit -m "chore: daily data refresh $(date +'%Y-%m-%d')"
+          git add data/raw/*.parquet data/universe/*.csv data/signals/
+          git diff --cached --quiet || git commit -m "chore: daily refresh + signals $(date +'%Y-%m-%d')"
           git push

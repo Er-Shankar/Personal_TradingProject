@@ -152,6 +152,39 @@ universe = load_universe("nifty50")    # 50 stocks
 
 ---
 
+## Daily Signals
+
+Every weekday after market close, `data/signals/latest.csv` is auto-updated with signals for all 502 stocks:
+
+```python
+from src.signals.generator import load_latest_signals
+
+df = load_latest_signals()
+buys  = df[df["signal"] == "BUY"].head(10)
+sells = df[df["signal"] == "SELL"]
+print(buys[["symbol", "company", "close", "entry", "stop_loss", "target", "rr_ratio", "score"]])
+```
+
+Signal columns: `symbol`, `close`, `signal` (BUY/SELL/HOLD), `score` (-100 to +100), `confidence` (%), `entry`, `stop_loss`, `target`, `rr_ratio`, `rsi_14`, `ema_trend`, `reasons`
+
+Scoring model (7 factors, cumulative):
+
+| Factor | Bullish | Bearish |
+|---|---|---|
+| Price vs EMA200 | +20 | -20 |
+| EMA20 vs EMA50 | +15 | -15 |
+| MACD vs signal | +15 | -15 |
+| RSI zone | up to +20 | up to -20 |
+| Bollinger position | +10 | -10 |
+| 52-week position | +10 | -5 |
+| Volume confirmation | ±5 | ±5 |
+
+Score ≥ 40 → **BUY**, Score ≤ -40 → **SELL**, otherwise **HOLD**
+
+Stop-loss = Entry − 2×ATR(14) | Target = Entry + 3×ATR(14) | R:R = 1.5
+
+---
+
 ## Automation (GitHub Actions)
 
 The workflow in `.github/workflows/daily_refresh.yml` runs every weekday at **6:30 PM IST** (after NSE closes at 3:30 PM IST). It:
@@ -210,7 +243,7 @@ Validated backtest results (2008–2026, ₹1L initial capital):
 - [x] Technical indicators — 22 indicators (EMA, MACD, RSI, BB, ATR, OBV, 52w)
 - [x] Screener — 7 presets, custom filter support
 - [x] Backtesting engine — EMA cross, mean reversion, breakout, momentum (portfolio)
-- [ ] Signal generator — daily entry/exit/SL per stock with confidence score
+- [x] Signal generator — daily BUY/SELL/HOLD with entry, stop-loss, target, confidence score
 - [ ] Streamlit dashboard — market overview, charts, screener, signals, backtest results
 - [ ] Sector analysis — sector heatmaps, rotation tracking
 
