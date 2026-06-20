@@ -80,6 +80,59 @@ def backtest_single_stock(
     return pd.DataFrame(rows)
 
 
+def get_equity_curves(
+    yf_symbol: str,
+    initial_capital: float = 100_000,
+    start_date: str = "2008-01-01",
+) -> tuple[pd.DataFrame, dict]:
+    """
+    Run all strategies and buy-and-hold, returning both metrics and equity curves.
+    Returns (metrics_df, {strategy_name: equity_series})
+    """
+    df = load_symbol(yf_symbol)
+    df = df[df["date"] >= start_date].reset_index(drop=True)
+    if len(df) < 300:
+        raise ValueError(f"{yf_symbol} has insufficient data")
+
+    df = add_all_indicators(df)
+    bh = compare_to_buyhold(df, initial_capital)
+
+    # Buy-and-hold equity curve
+    price = df.set_index("date")["close"]
+    bh_equity = (price / price.iloc[0] * initial_capital).rename("Buy & Hold")
+
+    rows = []
+    equity_curves = {"Buy & Hold": bh_equity}
+
+    for name, signal_fn in SINGLE_STOCK_STRATEGIES.items():
+        try:
+            df_sig = signal_fn(df.copy())
+            metrics, trades, equity = run_backtest(df_sig, initial_capital=initial_capital)
+            equity_curves[name] = equity.rename(name)
+            rows.append({
+                "strategy":     name,
+                "trades":       metrics.get("total_trades", 0),
+                "win_rate":     metrics.get("win_rate", 0),
+                "cagr":         metrics.get("cagr", 0),
+                "sharpe":       metrics.get("sharpe", 0),
+                "max_dd":       metrics.get("max_drawdown", 0),
+                "profit_factor":metrics.get("profit_factor", 0),
+                "avg_days":     metrics.get("avg_days_held", 0),
+                "total_return": metrics.get("total_return", 0),
+            })
+        except Exception as e:
+            log.warning(f"{name} failed: {e}")
+
+    rows.append({
+        "strategy": "Buy & Hold", "trades": 1, "win_rate": "-",
+        "cagr": bh["cagr"], "sharpe": bh["sharpe"],
+        "max_dd": bh["max_drawdown"], "profit_factor": "-",
+        "avg_days": "-", "total_return": bh["total_return"],
+    })
+
+    return pd.DataFrame(rows), equity_curves
+
+
 def backtest_universe(
     index: str = "nifty50",
     start_date: str = "2008-01-01",
