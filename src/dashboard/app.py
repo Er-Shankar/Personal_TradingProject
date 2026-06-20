@@ -222,7 +222,7 @@ elif page == "🎯 Today's Signals":
     display_cols = ["symbol", "company", "sector", "close", "signal", "score",
                     "confidence", "entry", "stop_loss", "target", "rr_ratio",
                     "rsi_14", "ema_trend", "52w_pct"]
-    styled = df[display_cols].style.applymap(highlight_signal, subset=["signal"])
+    styled = df[display_cols].style.map(highlight_signal, subset=["signal"])
     st.dataframe(styled, use_container_width=True, hide_index=True)
 
     # Detail card for selected stock
