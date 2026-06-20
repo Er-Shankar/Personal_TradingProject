@@ -1,0 +1,38 @@
+name: Daily Data Refresh
+
+on:
+  schedule:
+    # 6:30 PM IST = 1:00 PM UTC, weekdays only
+    - cron: '0 13 * * 1-5'
+  workflow_dispatch:   # allow manual trigger from GitHub UI
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run daily refresh
+        run: python scripts/daily_refresh.py
+
+      - name: Commit updated data
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/raw/*.parquet data/universe/*.csv
+          git diff --cached --quiet || git commit -m "chore: daily data refresh $(date +'%Y-%m-%d')"
+          git push
