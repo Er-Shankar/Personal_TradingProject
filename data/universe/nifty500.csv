@@ -148,6 +148,7 @@ DIVISLAB,DIVISLAB.NS,Divi's Laboratories Ltd.,Healthcare,INE361B01024
 DIXON,DIXON.NS,Dixon Technologies (India) Ltd.,Consumer Durables,INE935N01020
 LALPATHLAB,LALPATHLAB.NS,Dr. Lal Path Labs Ltd.,Healthcare,INE600L01024
 DRREDDY,DRREDDY.NS,Dr. Reddy's Laboratories Ltd.,Healthcare,INE089A01031
+DUMMYHEG,DUMMYHEG.NS,Dummy HEG Ltd.,Metals & Mining,DUM545A01024
 EIDPARRY,EIDPARRY.NS,E.I.D. Parry (India) Ltd.,Fast Moving Consumer Goods,INE126A01031
 EIHOTEL,EIHOTEL.NS,EIH Ltd.,Consumer Services,INE230A01023
 EICHERMOT,EICHERMOT.NS,Eicher Motors Ltd.,Automobile and Auto Components,INE066A01021
@@ -195,13 +196,13 @@ GRAVITA,GRAVITA.NS,Gravita India Ltd.,Metals & Mining,INE024L01027
 GESHIP,GESHIP.NS,Great Eastern Shipping Co. Ltd.,Services,INE017A01032
 FLUOROCHEM,FLUOROCHEM.NS,Gujarat Fluorochemicals Ltd.,Chemicals,INE09N301011
 GMDCLTD,GMDCLTD.NS,Gujarat Mineral Development Corporation Ltd.,Metals & Mining,INE131A01031
-HEG,HEG.NS,H.E.G. Ltd.,Capital Goods,INE545A01024
 HBLENGINE,HBLENGINE.NS,HBL Engineering Ltd.,Capital Goods,INE292B01021
 HCLTECH,HCLTECH.NS,HCL Technologies Ltd.,Information Technology,INE860A01027
 HDBFS,HDBFS.NS,HDB Financial Services Ltd.,Financial Services,INE756I01012
 HDFCAMC,HDFCAMC.NS,HDFC Asset Management Company Ltd.,Financial Services,INE127D01025
 HDFCBANK,HDFCBANK.NS,HDFC Bank Ltd.,Financial Services,INE040A01034
 HDFCLIFE,HDFCLIFE.NS,HDFC Life Insurance Company Ltd.,Financial Services,INE795G01014
+HEG,HEG.NS,HEG Ltd.,Capital Goods,INE545A01024
 HFCL,HFCL.NS,HFCL Ltd.,Telecommunication,INE548A01028
 HAVELLS,HAVELLS.NS,Havells India Ltd.,Consumer Durables,INE176B01034
 HEROMOTOCO,HEROMOTOCO.NS,Hero MotoCorp Ltd.,Automobile and Auto Components,INE158A01026
