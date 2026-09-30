@@ -1,6 +1,5 @@
 symbol,yf_symbol,company_name,sector,isin
 360ONE,360ONE.NS,360 ONE WAM Ltd.,Financial Services,INE466L01038
-3MINDIA,3MINDIA.NS,3M India Ltd.,Diversified,INE470A01017
 ABB,ABB.NS,ABB India Ltd.,Capital Goods,INE117A01022
 ACC,ACC.NS,ACC Ltd.,Construction Materials,INE012A01025
 ACMESOLAR,ACMESOLAR.NS,ACME Solar Holdings Ltd.,Power,INE622W01025
@@ -21,13 +20,12 @@ ADANIPORTS,ADANIPORTS.NS,Adani Ports and Special Economic Zone Ltd.,Services,INE
 ADANIPOWER,ADANIPOWER.NS,Adani Power Ltd.,Power,INE814H01029
 ATGL,ATGL.NS,Adani Total Gas Ltd.,Oil Gas & Consumable Fuels,INE399L01023
 ABCAPITAL,ABCAPITAL.NS,Aditya Birla Capital Ltd.,Financial Services,INE674K01013
-ABFRL,ABFRL.NS,Aditya Birla Fashion and Retail Ltd.,Consumer Services,INE647O01011
-ABLBL,ABLBL.NS,Aditya Birla Lifestyle Brands Ltd.,Consumer Services,INE14LE01019
 ABREL,ABREL.NS,Aditya Birla Real Estate Ltd.,Realty,INE055A01016
 ABSLAMC,ABSLAMC.NS,Aditya Birla Sun Life AMC Ltd.,Financial Services,INE404A01024
 CPPLUS,CPPLUS.NS,Aditya Infotech Ltd.,Capital Goods,INE819V01029
 AEGISLOG,AEGISLOG.NS,Aegis Logistics Ltd.,Oil Gas & Consumable Fuels,INE208C01025
 AEGISVOPAK,AEGISVOPAK.NS,Aegis Vopak Terminals Ltd.,Oil Gas & Consumable Fuels,INE0INX01018
+AETHER,AETHER.NS,Aether Industries Ltd.,Chemicals,INE0BWX01014
 AFCONS,AFCONS.NS,Afcons Infrastructure Ltd.,Construction,INE101I01011
 AFFLE,AFFLE.NS,Affle 3i Ltd.,Information Technology,INE00WC01027
 AJANTPHARM,AJANTPHARM.NS,Ajanta Pharmaceuticals Ltd.,Healthcare,INE031B01049
@@ -54,11 +52,14 @@ ATHERENERG,ATHERENERG.NS,Ather Energy Ltd.,Automobile and Auto Components,INE0LE
 ATUL,ATUL.NS,Atul Ltd.,Chemicals,INE100A01010
 AUROPHARMA,AUROPHARMA.NS,Aurobindo Pharma Ltd.,Healthcare,INE406A01037
 AIIL,AIIL.NS,Authum Investment & Infrastructure Ltd.,Financial Services,INE206F01022
+AVANTIFEED,AVANTIFEED.NS,Avanti Feeds Ltd.,Fast Moving Consumer Goods,INE871C01038
 DMART,DMART.NS,Avenue Supermarts Ltd.,Consumer Services,INE192R01011
 AXISBANK,AXISBANK.NS,Axis Bank Ltd.,Financial Services,INE238A01034
+AZAD,AZAD.NS,Azad Engineering Ltd.,Capital Goods,INE02IJ01035
 BEML,BEML.NS,BEML Ltd.,Capital Goods,INE258A01024
 BLS,BLS.NS,BLS International Services Ltd.,Consumer Services,INE153T01027
 BSE,BSE.NS,BSE Ltd.,Financial Services,INE118H01025
+BAGMANE,BAGMANE.NS,Bagmane Prime Office REIT,Realty,INE2OVN25015
 BAJAJ-AUTO,BAJAJ-AUTO.NS,Bajaj Auto Ltd.,Automobile and Auto Components,INE917I01010
 BAJFINANCE,BAJFINANCE.NS,Bajaj Finance Ltd.,Financial Services,INE296A01032
 BAJAJFINSV,BAJAJFINSV.NS,Bajaj Finserv Ltd.,Financial Services,INE918I01026
@@ -71,9 +72,9 @@ BANKBARODA,BANKBARODA.NS,Bank of Baroda,Financial Services,INE028A01039
 BANKINDIA,BANKINDIA.NS,Bank of India,Financial Services,INE084A01016
 MAHABANK,MAHABANK.NS,Bank of Maharashtra,Financial Services,INE457A01014
 BATAINDIA,BATAINDIA.NS,Bata India Ltd.,Consumer Durables,INE176A01028
-BAYERCROP,BAYERCROP.NS,Bayer Cropscience Ltd.,Chemicals,INE462A01022
 BELRISE,BELRISE.NS,Belrise Industries Ltd.,Automobile and Auto Components,INE894V01022
 BERGEPAINT,BERGEPAINT.NS,Berger Paints India Ltd.,Consumer Durables,INE463A01038
+BHARATCOAL,BHARATCOAL.NS,Bharat Coking Coal Ltd.,Oil Gas & Consumable Fuels,INE05XR01022
 BDL,BDL.NS,Bharat Dynamics Ltd.,Capital Goods,INE171Z01026
 BEL,BEL.NS,Bharat Electronics Ltd.,Capital Goods,INE263A01024
 BHARATFORG,BHARATFORG.NS,Bharat Forge Ltd.,Automobile and Auto Components,INE465A01025
@@ -81,19 +82,16 @@ BHEL,BHEL.NS,Bharat Heavy Electricals Ltd.,Capital Goods,INE257A01026
 BPCL,BPCL.NS,Bharat Petroleum Corporation Ltd.,Oil Gas & Consumable Fuels,INE029A01011
 BHARTIARTL,BHARTIARTL.NS,Bharti Airtel Ltd.,Telecommunication,INE397D01024
 BHARTIHEXA,BHARTIHEXA.NS,Bharti Hexacom Ltd.,Telecommunication,INE343G01021
-BIKAJI,BIKAJI.NS,Bikaji Foods International Ltd.,Fast Moving Consumer Goods,INE00E101023
 GROWW,GROWW.NS,Billionbrains Garage Ventures Ltd.,Financial Services,INE0HOQ01053
 BIOCON,BIOCON.NS,Biocon Ltd.,Healthcare,INE376G01013
 BSOFT,BSOFT.NS,Birlasoft Ltd.,Information Technology,INE836A01035
-BLUEDART,BLUEDART.NS,Blue Dart Express Ltd.,Services,INE233B01017
-BLUEJET,BLUEJET.NS,Blue Jet Healthcare Ltd.,Healthcare,INE0KBH01020
+BBOX,BBOX.NS,Black Box Ltd.,Information Technology,INE676A01027
 BLUESTARCO,BLUESTARCO.NS,Blue Star Ltd.,Consumer Durables,INE472A01039
-BBTC,BBTC.NS,Bombay Burmah Trading Corporation Ltd.,Fast Moving Consumer Goods,INE050A01025
 BOSCHLTD,BOSCHLTD.NS,Bosch Ltd.,Automobile and Auto Components,INE323A01026
 FIRSTCRY,FIRSTCRY.NS,Brainbees Solutions Ltd.,Consumer Services,INE02RE01045
 BRIGADE,BRIGADE.NS,Brigade Enterprises Ltd.,Realty,INE791I01019
 BRITANNIA,BRITANNIA.NS,Britannia Industries Ltd.,Fast Moving Consumer Goods,INE216A01030
-MAPMYINDIA,MAPMYINDIA.NS,C.E. Info Systems Ltd.,Information Technology,INE0BV301023
+BIRET,BIRET.NS,Brookfield India Real Estate Trust,Realty,INE0FDU25010
 CCL,CCL.NS,CCL Products (I) Ltd.,Fast Moving Consumer Goods,INE421D01022
 CESC,CESC.NS,CESC Ltd.,Power,INE486A01021
 CGPOWER,CGPOWER.NS,CG Power and Industrial Solutions Ltd.,Capital Goods,INE067A01029
@@ -111,7 +109,7 @@ CEATLTD,CEATLTD.NS,Ceat Ltd.,Automobile and Auto Components,INE482A01020
 CEMPRO,CEMPRO.NS,Cemindia Projects Ltd.,Construction,INE686A01026
 CENTRALBK,CENTRALBK.NS,Central Bank of India,Financial Services,INE483A01010
 CDSL,CDSL.NS,Central Depository Services (India) Ltd.,Financial Services,INE736A01011
-CHALET,CHALET.NS,Chalet Hotels Ltd.,Consumer Services,INE427F01016
+CMPDI,CMPDI.NS,Central Mine Planning & Design Institute Ltd.,Services,INE05HV01027
 CHAMBLFERT,CHAMBLFERT.NS,Chambal Fertilizers & Chemicals Ltd.,Chemicals,INE085A01013
 CHENNPETRO,CHENNPETRO.NS,Chennai Petroleum Corporation Ltd.,Oil Gas & Consumable Fuels,INE178A01016
 CHOICEIN,CHOICEIN.NS,Choice International Ltd.,Financial Services,INE102B01014
@@ -119,6 +117,7 @@ CHOLAHLDNG,CHOLAHLDNG.NS,Cholamandalam Financial Holdings Ltd.,Financial Service
 CHOLAFIN,CHOLAFIN.NS,Cholamandalam Investment and Finance Company Ltd.,Financial Services,INE121A01024
 CIPLA,CIPLA.NS,Cipla Ltd.,Healthcare,INE059A01026
 CUB,CUB.NS,City Union Bank Ltd.,Financial Services,INE491A01021
+CLEANMAX,CLEANMAX.NS,Clean Max Enviro Energy Solutions Ltd.,Power,INE647U01026
 CLEAN,CLEAN.NS,Clean Science and Technology Ltd.,Chemicals,INE227W01023
 COALINDIA,COALINDIA.NS,Coal India Ltd.,Oil Gas & Consumable Fuels,INE522F01014
 COCHINSHIP,COCHINSHIP.NS,Cochin Shipyard Ltd.,Capital Goods,INE704P01025
@@ -133,8 +132,8 @@ CRAFTSMAN,CRAFTSMAN.NS,Craftsman Automation Ltd.,Automobile and Auto Components,
 CREDITACC,CREDITACC.NS,CreditAccess Grameen Ltd.,Financial Services,INE741K01010
 CROMPTON,CROMPTON.NS,Crompton Greaves Consumer Electricals Ltd.,Consumer Durables,INE299U01018
 CUMMINSIND,CUMMINSIND.NS,Cummins India Ltd.,Capital Goods,INE298A01020
+CUPID,CUPID.NS,Cupid Ltd.,Fast Moving Consumer Goods,INE509F01029
 CYIENT,CYIENT.NS,Cyient Ltd.,Information Technology,INE136B01020
-DCMSHRIRAM,DCMSHRIRAM.NS,DCM Shriram Ltd.,Diversified,INE499A01024
 DLF,DLF.NS,DLF Ltd.,Realty,INE271C01023
 DOMS,DOMS.NS,DOMS Industries Ltd.,Fast Moving Consumer Goods,INE321T01012
 DABUR,DABUR.NS,Dabur India Ltd.,Fast Moving Consumer Goods,INE016A01026
@@ -151,6 +150,7 @@ DRREDDY,DRREDDY.NS,Dr. Reddy's Laboratories Ltd.,Healthcare,INE089A01031
 DUMMYHEG,DUMMYHEG.NS,Dummy HEG Ltd.,Metals & Mining,DUM545A01024
 EIDPARRY,EIDPARRY.NS,E.I.D. Parry (India) Ltd.,Fast Moving Consumer Goods,INE126A01031
 EIHOTEL,EIHOTEL.NS,EIH Ltd.,Consumer Services,INE230A01023
+EMBASSY,EMBASSY.NS,EMBASSY OFFICE PARKS REIT,Realty,INE041025011
 EICHERMOT,EICHERMOT.NS,Eicher Motors Ltd.,Automobile and Auto Components,INE066A01021
 ELECON,ELECON.NS,Elecon Engineering Co. Ltd.,Capital Goods,INE205B01031
 ELGIEQUIP,ELGIEQUIP.NS,Elgi Equipments Ltd.,Capital Goods,INE285A01027
@@ -159,7 +159,6 @@ EMCURE,EMCURE.NS,Emcure Pharmaceuticals Ltd.,Healthcare,INE168P01015
 EMMVEE,EMMVEE.NS,Emmvee Photovoltaic Power Ltd.,Capital Goods,INE1C6T01020
 ENDURANCE,ENDURANCE.NS,Endurance Technologies Ltd.,Automobile and Auto Components,INE913H01037
 ENGINERSIN,ENGINERSIN.NS,Engineers India Ltd.,Construction,INE510A01028
-ERIS,ERIS.NS,Eris Lifesciences Ltd.,Healthcare,INE406M01024
 ESCORTS,ESCORTS.NS,Escorts Kubota Ltd.,Capital Goods,INE042A01014
 ETERNAL,ETERNAL.NS,Eternal Ltd.,Consumer Services,INE758T01015
 EXIDEIND,EXIDEIND.NS,Exide Industries Ltd.,Automobile and Auto Components,INE302A01020
@@ -171,6 +170,7 @@ FSL,FSL.NS,Firstsource Solutions Ltd.,Services,INE684F01012
 FIVESTAR,FIVESTAR.NS,Five-Star Business Finance Ltd.,Financial Services,INE128S01021
 FORCEMOT,FORCEMOT.NS,Force Motors Ltd.,Automobile and Auto Components,INE451A01017
 FORTIS,FORTIS.NS,Fortis Healthcare Ltd.,Healthcare,INE061F01013
+FRACTAL,FRACTAL.NS,Fractal Analytics Ltd.,Information Technology,INE212S01015
 GAIL,GAIL.NS,GAIL (India) Ltd.,Oil Gas & Consumable Fuels,INE129A01019
 GVT&D,GVT&D.NS,GE Vernova T&D India Ltd.,Capital Goods,INE200A01026
 GMRAIRPORT,GMRAIRPORT.NS,GMR Airports Ltd.,Services,INE776C01039
@@ -183,7 +183,6 @@ GLAND,GLAND.NS,Gland Pharma Ltd.,Healthcare,INE068V01023
 GLAXO,GLAXO.NS,Glaxosmithkline Pharmaceuticals Ltd.,Healthcare,INE159A01016
 GLENMARK,GLENMARK.NS,Glenmark Pharmaceuticals Ltd.,Healthcare,INE935A01035
 MEDANTA,MEDANTA.NS,Global Health Ltd.,Healthcare,INE474Q01031
-GODIGIT,GODIGIT.NS,Go Digit General Insurance Ltd.,Financial Services,INE03JT01014
 GPIL,GPIL.NS,Godawari Power & Ispat Ltd.,Capital Goods,INE177H01039
 GODFRYPHLP,GODFRYPHLP.NS,Godfrey Phillips India Ltd.,Fast Moving Consumer Goods,INE260B01028
 GODREJCP,GODREJCP.NS,Godrej Consumer Products Ltd.,Fast Moving Consumer Goods,INE102D01028
@@ -228,12 +227,12 @@ IDBI,IDBI.NS,IDBI Bank Ltd.,Financial Services,INE008A01015
 IDFCFIRSTB,IDFCFIRSTB.NS,IDFC First Bank Ltd.,Financial Services,INE092T01019
 IFCI,IFCI.NS,IFCI Ltd.,Financial Services,INE039A01010
 IIFL,IIFL.NS,IIFL Finance Ltd.,Financial Services,INE530B01024
+INOXINDIA,INOXINDIA.NS,INOX India Ltd.,Capital Goods,INE616N01034
 IRB,IRB.NS,IRB Infrastructure Developers Ltd.,Construction,INE821I01022
 IRCON,IRCON.NS,IRCON International Ltd.,Construction,INE962Y01021
 ITCHOTELS,ITCHOTELS.NS,ITC Hotels Ltd.,Consumer Services,INE379A01028
 ITC,ITC.NS,ITC Ltd.,Fast Moving Consumer Goods,INE154A01025
 ITI,ITI.NS,ITI Ltd.,Telecommunication,INE248A01017
-INDGN,INDGN.NS,Indegene Ltd.,Healthcare,INE065X01017
 INDIACEM,INDIACEM.NS,India Cements Ltd.,Construction Materials,INE383A01012
 INDIAMART,INDIAMART.NS,Indiamart Intermesh Ltd.,Consumer Services,INE933S01016
 INDIANB,INDIANB.NS,Indian Bank,Financial Services,INE562A01011
@@ -260,7 +259,6 @@ JBMA,JBMA.NS,JBM Auto Ltd.,Automobile and Auto Components,INE927D01051
 JKTYRE,JKTYRE.NS,JK Tyre & Industries Ltd.,Automobile and Auto Components,INE573A01042
 JMFINANCIL,JMFINANCIL.NS,JM Financial Ltd.,Financial Services,INE780C01023
 JSWCEMENT,JSWCEMENT.NS,JSW Cement Ltd.,Construction Materials,INE718I01012
-JSWDULUX,JSWDULUX.NS,JSW Dulux Ltd.,Consumer Durables,INE133A01011
 JSWENERGY,JSWENERGY.NS,JSW Energy Ltd.,Power,INE121E01018
 JSWINFRA,JSWINFRA.NS,JSW Infrastructure Ltd.,Services,INE880J01026
 JSWSTEEL,JSWSTEEL.NS,JSW Steel Ltd.,Metals & Mining,INE019A01038
@@ -273,12 +271,12 @@ JINDALSTEL,JINDALSTEL.NS,Jindal Steel Ltd.,Metals & Mining,INE749A01030
 JIOFIN,JIOFIN.NS,Jio Financial Services Ltd.,Financial Services,INE758E01017
 JUBLFOOD,JUBLFOOD.NS,Jubilant Foodworks Ltd.,Consumer Services,INE797F01020
 JUBLINGREA,JUBLINGREA.NS,Jubilant Ingrevia Ltd.,Chemicals,INE0BY001018
-JUBLPHARMA,JUBLPHARMA.NS,Jubilant Pharmova Ltd.,Healthcare,INE700A01033
 JWL,JWL.NS,Jupiter Wagons Ltd.,Capital Goods,INE209L01016
 JYOTICNC,JYOTICNC.NS,Jyoti CNC Automation Ltd.,Capital Goods,INE980O01024
 KPRMILL,KPRMILL.NS,K.P.R. Mill Ltd.,Textiles,INE930H01031
 KEI,KEI.NS,KEI Industries Ltd.,Capital Goods,INE878B01027
 KPITTECH,KPITTECH.NS,KPIT Technologies Ltd.,Information Technology,INE04I401011
+KSB,KSB.NS,KSB Ltd.,Capital Goods,INE999A01023
 KAJARIACER,KAJARIACER.NS,Kajaria Ceramics Ltd.,Consumer Durables,INE217B01036
 KPIL,KPIL.NS,Kalpataru Projects International Ltd.,Construction,INE220B01022
 KALYANKJIL,KALYANKJIL.NS,Kalyan Jewellers India Ltd.,Consumer Durables,INE303R01014
@@ -286,6 +284,7 @@ KARURVYSYA,KARURVYSYA.NS,Karur Vysya Bank Ltd.,Financial Services,INE036D01028
 KAYNES,KAYNES.NS,Kaynes Technology India Ltd.,Capital Goods,INE918Z01012
 KEC,KEC.NS,Kec International Ltd.,Construction,INE389H01022
 KFINTECH,KFINTECH.NS,Kfin Technologies Ltd.,Financial Services,INE138Y01010
+KIRLOSBROS,KIRLOSBROS.NS,Kirloskar Brothers Ltd.,Capital Goods,INE732A01036
 KIRLOSENG,KIRLOSENG.NS,Kirloskar Oil Eng Ltd.,Capital Goods,INE146L01010
 KOTAKBANK,KOTAKBANK.NS,Kotak Mahindra Bank Ltd.,Financial Services,INE237A01036
 KIMS,KIMS.NS,Krishna Institute of Medical Sciences Ltd.,Healthcare,INE967H01025
@@ -296,9 +295,7 @@ LICHSGFIN,LICHSGFIN.NS,LIC Housing Finance Ltd.,Financial Services,INE115A01026
 LTFOODS,LTFOODS.NS,LT Foods Ltd.,Fast Moving Consumer Goods,INE818H01020
 LTM,LTM.NS,LTM Ltd.,Information Technology,INE214T01019
 LT,LT.NS,Larsen & Toubro Ltd.,Construction,INE018A01030
-LATENTVIEW,LATENTVIEW.NS,Latent View Analytics Ltd.,Information Technology,INE0I7C01011
 LAURUSLABS,LAURUSLABS.NS,Laurus Labs Ltd.,Healthcare,INE947Q01028
-THELEELA,THELEELA.NS,Leela Palaces Hotels & Resorts Ltd.,Consumer Services,INE0AQ201015
 LEMONTREE,LEMONTREE.NS,Lemon Tree Hotels Ltd.,Consumer Services,INE970X01018
 LENSKART,LENSKART.NS,Lenskart Solutions Ltd.,Consumer Services,INE956O01016
 LICI,LICI.NS,Life Insurance Corporation of India,Financial Services,INE0J1Y01017
@@ -308,6 +305,7 @@ LODHA,LODHA.NS,Lodha Developers Ltd.,Realty,INE670K01029
 LUPIN,LUPIN.NS,Lupin Ltd.,Healthcare,INE326A01037
 MMTC,MMTC.NS,MMTC Ltd.,Services,INE123F01029
 MRF,MRF.NS,MRF Ltd.,Automobile and Auto Components,INE883A01011
+MTARTECH,MTARTECH.NS,MTAR Technologies Ltd.,Capital Goods,INE864I01014
 MGL,MGL.NS,Mahanagar Gas Ltd.,Oil Gas & Consumable Fuels,INE002S01010
 M&MFIN,M&MFIN.NS,Mahindra & Mahindra Financial Services Ltd.,Financial Services,INE774D01024
 M&M,M&M.NS,Mahindra & Mahindra Ltd.,Automobile and Auto Components,INE101A01026
@@ -342,9 +340,7 @@ NAVINFLUOR,NAVINFLUOR.NS,Navin Fluorine International Ltd.,Chemicals,INE048G0102
 NESTLEIND,NESTLEIND.NS,Nestle India Ltd.,Fast Moving Consumer Goods,INE239A01024
 NETWEB,NETWEB.NS,Netweb Technologies India Ltd.,Information Technology,INE0NT901020
 NEULANDLAB,NEULANDLAB.NS,Neuland Laboratories Ltd.,Healthcare,INE794A01010
-NEWGEN,NEWGEN.NS,Newgen Software Technologies Ltd.,Information Technology,INE619B01017
 NAM-INDIA,NAM-INDIA.NS,Nippon Life India Asset Management Ltd.,Financial Services,INE298J01013
-NIVABUPA,NIVABUPA.NS,Niva Bupa Health Insurance Company Ltd.,Financial Services,INE995S01015
 NUVAMA,NUVAMA.NS,Nuvama Wealth Management Ltd.,Financial Services,INE531F01023
 NUVOCO,NUVOCO.NS,Nuvoco Vistas Corporation Ltd.,Construction Materials,INE118D01016
 OBEROIRLTY,OBEROIRLTY.NS,Oberoi Realty Ltd.,Realty,INE093I01010
@@ -367,7 +363,6 @@ PARADEEP,PARADEEP.NS,Paradeep Phosphates Ltd.,Chemicals,INE088F01024
 PATANJALI,PATANJALI.NS,Patanjali Foods Ltd.,Fast Moving Consumer Goods,INE619A01035
 PERSISTENT,PERSISTENT.NS,Persistent Systems Ltd.,Information Technology,INE262H01021
 PETRONET,PETRONET.NS,Petronet LNG Ltd.,Oil Gas & Consumable Fuels,INE347G01014
-PFIZER,PFIZER.NS,Pfizer Ltd.,Healthcare,INE182A01018
 PHOENIXLTD,PHOENIXLTD.NS,Phoenix Mills Ltd.,Realty,INE211B01039
 PWL,PWL.NS,Physicswallah Ltd.,Consumer Services,INE0LP301011
 PIDILITIND,PIDILITIND.NS,Pidilite Industries Ltd.,Chemicals,INE318A01026
@@ -382,6 +377,7 @@ POWERGRID,POWERGRID.NS,Power Grid Corporation of India Ltd.,Power,INE752E01010
 PREMIERENE,PREMIERENE.NS,Premier Energies Ltd.,Capital Goods,INE0BS701011
 PRESTIGE,PRESTIGE.NS,Prestige Estates Projects Ltd.,Realty,INE811K01011
 PFOCUS,PFOCUS.NS,Prime Focus Ltd.,Media Entertainment & Publication,INE367G01038
+PRIVISCL,PRIVISCL.NS,Privi Speciality Chemicals Ltd.,Chemicals,INE959A01019
 PNB,PNB.NS,Punjab National Bank,Financial Services,INE160A01022
 RRKABEL,RRKABEL.NS,R R Kabel Ltd.,Capital Goods,INE777K01022
 RBLBANK,RBLBANK.NS,RBL Bank Ltd.,Financial Services,INE976G01028
@@ -396,18 +392,18 @@ RKFORGE,RKFORGE.NS,Ramkrishna Forgings Ltd.,Automobile and Auto Components,INE39
 REDINGTON,REDINGTON.NS,Redington Ltd.,Services,INE891D01026
 RELIANCE,RELIANCE.NS,Reliance Industries Ltd.,Oil Gas & Consumable Fuels,INE002A01018
 RPOWER,RPOWER.NS,Reliance Power Ltd.,Power,INE614G01033
-SBFC,SBFC.NS,SBFC Finance Ltd.,Financial Services,INE423Y01016
+RUBICON,RUBICON.NS,Rubicon Research Ltd.,Healthcare,INE506V01022
 SBICARD,SBICARD.NS,SBI Cards and Payment Services Ltd.,Financial Services,INE018E01016
 SBILIFE,SBILIFE.NS,SBI Life Insurance Company Ltd.,Financial Services,INE123W01016
 SJVN,SJVN.NS,SJVN Ltd.,Power,INE002L01015
+SHRIPISTON,SHRIPISTON.NS,SPR Auto Technologies Ltd.,Automobile and Auto Components,INE526E01018
 SRF,SRF.NS,SRF Ltd.,Chemicals,INE647A01010
 SAGILITY,SAGILITY.NS,Sagility Ltd.,Information Technology,INE0W2G01015
 SAILIFE,SAILIFE.NS,Sai Life Sciences Ltd.,Healthcare,INE570L01029
 SAMMAANCAP,SAMMAANCAP.NS,Sammaan Capital Ltd.,Financial Services,INE148I01020
 MOTHERSON,MOTHERSON.NS,Samvardhana Motherson International Ltd.,Automobile and Auto Components,INE775A01035
-SAPPHIRE,SAPPHIRE.NS,Sapphire Foods India Ltd.,Consumer Services,INE806T01020
+SANSERA,SANSERA.NS,Sansera Engineering Ltd.,Automobile and Auto Components,INE953O01021
 SARDAEN,SARDAEN.NS,Sarda Energy and Minerals Ltd.,Metals & Mining,INE385C01021
-SAREGAMA,SAREGAMA.NS,Saregama India Ltd,Media Entertainment & Publication,INE979A01025
 SCHAEFFLER,SCHAEFFLER.NS,Schaeffler India Ltd.,Automobile and Auto Components,INE513A01022
 SCHNEIDER,SCHNEIDER.NS,Schneider Electric Infrastructure Ltd.,Capital Goods,INE839M01018
 SCI,SCI.NS,Shipping Corporation of India Ltd.,Services,INE109A01011
@@ -420,22 +416,22 @@ SIGNATURE,SIGNATURE.NS,Signatureglobal (India) Ltd.,Realty,INE903U01023
 SOBHA,SOBHA.NS,Sobha Ltd.,Realty,INE671H01015
 SOLARINDS,SOLARINDS.NS,Solar Industries India Ltd.,Chemicals,INE343H01029
 SONACOMS,SONACOMS.NS,Sona BLW Precision Forgings Ltd.,Automobile and Auto Components,INE073K01018
-SONATSOFTW,SONATSOFTW.NS,Sonata Software Ltd.,Information Technology,INE269A01021
 STARHEALTH,STARHEALTH.NS,Star Health and Allied Insurance Company Ltd.,Financial Services,INE575P01011
 SBIN,SBIN.NS,State Bank of India,Financial Services,INE062A01020
 SAIL,SAIL.NS,Steel Authority of India Ltd.,Metals & Mining,INE114A01011
+STLTECH,STLTECH.NS,Sterlite Technologies Ltd.,Telecommunication,INE089C01029
 SUMICHEM,SUMICHEM.NS,Sumitomo Chemical India Ltd.,Chemicals,INE258G01013
 SUNPHARMA,SUNPHARMA.NS,Sun Pharmaceutical Industries Ltd.,Healthcare,INE044A01036
 SUNTV,SUNTV.NS,Sun TV Network Ltd.,Media Entertainment & Publication,INE424H01027
 SUNDARMFIN,SUNDARMFIN.NS,Sundaram Finance Ltd.,Financial Services,INE660A01013
 SUPREMEIND,SUPREMEIND.NS,Supreme Industries Ltd.,Capital Goods,INE195A01028
-SPLPETRO,SPLPETRO.NS,Supreme Petrochem Ltd.,Chemicals,INE663A01033
 SUZLON,SUZLON.NS,Suzlon Energy Ltd.,Capital Goods,INE040H01021
 SWANCORP,SWANCORP.NS,Swan Corp Ltd.,Chemicals,INE665A01038
 SWIGGY,SWIGGY.NS,Swiggy Ltd.,Consumer Services,INE00H001014
 SYNGENE,SYNGENE.NS,Syngene International Ltd.,Healthcare,INE398R01022
 SYRMA,SYRMA.NS,Syrma SGS Technology Ltd.,Capital Goods,INE0DYJ01015
 TBOTEK,TBOTEK.NS,TBO Tek Ltd.,Consumer Services,INE673O01025
+TDPOWERSYS,TDPOWERSYS.NS,TD Power Systems Ltd.,Capital Goods,INE419M01035
 TVSMOTOR,TVSMOTOR.NS,TVS Motor Company Ltd.,Automobile and Auto Components,INE494B01023
 TATACAP,TATACAP.NS,Tata Capital Ltd.,Financial Services,INE976I01016
 TATACHEM,TATACHEM.NS,Tata Chemicals Ltd.,Chemicals,INE092A01019
@@ -455,6 +451,7 @@ TECHNOE,TECHNOE.NS,Techno Electric & Engineering Company Ltd.,Construction,INE28
 TEGA,TEGA.NS,Tega Industries Ltd.,Capital Goods,INE011K01018
 TEJASNET,TEJASNET.NS,Tejas Networks Ltd.,Telecommunication,INE010J01012
 TENNIND,TENNIND.NS,Tenneco Clean Air India Ltd.,Automobile and Auto Components,INE19RI01016
+THANGAMAYL,THANGAMAYL.NS,Thangamayil Jewellery Ltd.,Consumer Durables,INE085J01014
 NIACL,NIACL.NS,The New India Assurance Company Ltd.,Financial Services,INE470Y01017
 RAMCOCEM,RAMCOCEM.NS,The Ramco Cements Ltd.,Construction Materials,INE331A01037
 THERMAX,THERMAX.NS,Thermax Ltd.,Capital Goods,INE152A01029
@@ -464,7 +461,6 @@ TITAN,TITAN.NS,Titan Company Ltd.,Consumer Durables,INE280A01028
 TORNTPHARM,TORNTPHARM.NS,Torrent Pharmaceuticals Ltd.,Healthcare,INE685A01028
 TORNTPOWER,TORNTPOWER.NS,Torrent Power Ltd.,Power,INE813H01021
 TARIL,TARIL.NS,Transformers And Rectifiers (India) Ltd.,Capital Goods,INE763I01026
-TRAVELFOOD,TRAVELFOOD.NS,Travel Food Services Ltd.,Consumer Services,INE103V01028
 TRENT,TRENT.NS,Trent Ltd.,Consumer Services,INE849A01020
 TRIDENT,TRIDENT.NS,Trident Ltd.,Textiles,INE064C01022
 TRITURBINE,TRITURBINE.NS,Triveni Turbine Ltd.,Capital Goods,INE152M01016
@@ -481,7 +477,11 @@ URBANCO,URBANCO.NS,Urban Company Ltd.,Consumer Services,INE0CAZ01013
 USHAMART,USHAMART.NS,Usha Martin Ltd.,Capital Goods,INE228A01035
 VTL,VTL.NS,Vardhman Textiles Ltd.,Textiles,INE825A01020
 VBL,VBL.NS,Varun Beverages Ltd.,Fast Moving Consumer Goods,INE200M01039
+VAML,VAML.NS,Vedanta Aluminium Metal Ltd.,Metals & Mining,INE1CDF01017
+VISL,VISL.NS,Vedanta Iron and Steel Ltd.,Metals & Mining,INE1CLE01013
 VEDL,VEDL.NS,Vedanta Ltd.,Metals & Mining,INE205A01025
+VOGL,VOGL.NS,Vedanta Oil and Gas Ltd.,Oil Gas & Consumable Fuels,INE704J01044
+VEDPOWER,VEDPOWER.NS,Vedanta Power Ltd.,Power,INE694L01019
 VIJAYA,VIJAYA.NS,Vijaya Diagnostic Centre Ltd.,Healthcare,INE043W01024
 VMM,VMM.NS,Vishal Mega Mart Ltd.,Consumer Services,INE01EA01019
 IDEA,IDEA.NS,Vodafone Idea Ltd.,Telecommunication,INE669E01016
